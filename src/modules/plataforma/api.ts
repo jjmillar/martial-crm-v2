@@ -99,3 +99,39 @@ export function dueInfo(c: Customer, today = todayIso()): { text: string; late: 
   return null
 }
 const fmt = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.slice(0, 4)}`
+
+// Platform admins (odd/tasks/operadores.md). Only the owner (root operator) sees or changes them: the database
+// refuses anyone else (is_platform_root()), and the invitation runs in the `platform-operators` Edge Function.
+export type Operator = {
+  user_id: string
+  username: string
+  /** null for the owner's username account (reserved address that receives no mail). */
+  email: string | null
+  is_root: boolean
+  invited_by: string | null
+  created_at: string
+  last_sign_in_at: string | null
+  /** Invited but never signed in yet. */
+  pending: boolean
+  /** Two-step verification set up. */
+  mfa: boolean
+}
+export const operatorsKey = ['platform', 'operators'] as const
+
+export async function fetchOperators(): Promise<Operator[]> {
+  const { data, error } = await supabase.rpc('platform_operators_list')
+  if (error) throw error
+  return (data ?? []) as unknown as Operator[]
+}
+
+async function callOperators(body: Record<string, string>, fallback: string): Promise<void> {
+  const { error } = await supabase.functions.invoke('platform-operators', { body })
+  if (error) {
+    // FunctionsHttpError carries the JSON body with our Spanish message
+    const ctx = (error as { context?: Response }).context
+    const res = ctx ? await ctx.json().catch(() => null) : null
+    throw new Error(res?.error ?? fallback)
+  }
+}
+export const inviteOperator = (v: { email: string; username: string }) => callOperators({ action: 'invite', ...v }, 'No se pudo enviar la invitación.')
+export const removeOperator = (userId: string) => callOperators({ action: 'remove', user_id: userId }, 'No se pudo quitar el acceso.')

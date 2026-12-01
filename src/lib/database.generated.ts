@@ -1595,20 +1595,54 @@ export type Database = {
           },
         ];
       };
+      platform_operator_events: {
+        Row: {
+          action: string;
+          actor: string | null;
+          at: string;
+          email: string | null;
+          id: number;
+          username: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor?: string | null;
+          at?: string;
+          email?: string | null;
+          id?: never;
+          username: string;
+        };
+        Update: {
+          action?: string;
+          actor?: string | null;
+          at?: string;
+          email?: string | null;
+          id?: never;
+          username?: string;
+        };
+        Relationships: [];
+      };
       platform_operators: {
         Row: {
           created_at: string;
+          invited_by: string | null;
+          is_root: boolean;
           user_id: string;
           username: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          invited_by?: string | null;
+          is_root?: boolean;
           user_id: string;
           username: string;
         };
         Update: {
           created_at?: string;
+          invited_by?: string | null;
+          is_root?: boolean;
           user_id?: string;
           username?: string;
         };
@@ -3257,6 +3291,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      is_platform_root: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_school_member: { Args: { p_school_id: string }; Returns: boolean };
       is_school_owner: { Args: { p_school_id: string }; Returns: boolean };
       is_student_user: { Args: { p_school_id: string }; Returns: boolean };
@@ -3342,6 +3377,21 @@ export type Database = {
           status: Database["public"]["Enums"]["platform_invoice_status"];
         }[];
       };
+      platform_operators_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          email: string;
+          invited_by: string;
+          is_root: boolean;
+          last_sign_in_at: string;
+          mfa: boolean;
+          pending: boolean;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      platform_remove_operator: { Args: { p_user: string }; Returns: Json };
       platform_update_subscription: {
         Args: {
           p_notes: string;

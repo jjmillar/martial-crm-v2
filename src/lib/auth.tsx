@@ -20,7 +20,8 @@ interface AuthContextType {
   reloadProfile: () => Promise<void>
 }
 
-export type Platform = { username: string; verified: boolean }
+/** root = the platform owner, the only operator who invites or removes other operators. */
+export type Platform = { username: string; verified: boolean; root: boolean }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
@@ -54,8 +55,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         supabase.rpc('is_owner'),
         supabase.rpc('platform_whoami'),
       ])
-      const who = whoRes.data as { operator?: boolean; username?: string; verified?: boolean } | null
-      setPlatform(who?.operator ? { username: who.username ?? '', verified: Boolean(who.verified) } : null)
+      const who = whoRes.data as { operator?: boolean; username?: string; verified?: boolean; root?: boolean } | null
+      setPlatform(who?.operator ? { username: who.username ?? '', verified: Boolean(who.verified), root: Boolean(who.root) } : null)
 
       if (profileRes.data) {
         setProfile(profileRes.data)

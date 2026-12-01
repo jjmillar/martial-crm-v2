@@ -11,6 +11,7 @@ import { MobileMenu } from '../../shell/MobileMenu'
 import type { ModuleManifest } from '../types'
 import { Seguridad } from '../cuenta/Seguridad'
 import { PlataformaPage } from './PlataformaPage'
+import { Operadores } from './Operadores'
 
 // The operator account's whole app: no schools, no school menu. Two-step verification is mandatory: until the
 // session is verified (aal2) the only thing on screen is setting up the authenticator; the database refuses
@@ -62,6 +63,11 @@ export function PlatformShell() {
               <>
                 <PlataformaPage />
                 <section className="pp-section" aria-label="Mi cuenta">
+                  {platform.root && (
+                    <Acc id="administradores" title="Administradores de la plataforma" hint="Invita a otras personas a esta consola" icon="users">
+                      <Operadores />
+                    </Acc>
+                  )}
                   <Acc id="seguridad" title="Verificación en dos pasos" hint="Obligatoria para esta cuenta" icon="lock">
                     <Seguridad />
                   </Acc>
