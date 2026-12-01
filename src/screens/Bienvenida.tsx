@@ -8,7 +8,7 @@ import { TERMS_VERSION } from '../legal/legal'
 
 // Landing point for invitation and password-reset links (S11). supabase-js reads the session from the URL.
 export function Bienvenida() {
-  const { session, loading, updatePassword, profile } = useAuth()
+  const { session, loading, updatePassword, profile, platform } = useAuth()
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -16,13 +16,15 @@ export function Bienvenida() {
   const [error, setError] = useState<string | null>(null)
   const [terms, setTerms] = useState(false)
   // Invited staff accept the terms here (first time); a password reset of someone who already accepted skips it.
-  const [needsTerms, setNeedsTerms] = useState(false)
+  // Platform admins are not customers of the service: no terms for them.
+  const [missingTerms, setMissingTerms] = useState(false)
+  const needsTerms = missingTerms && !platform
   const userId = session?.user.id
   useEffect(() => {
     if (!userId) return
     let live = true
     supabase.from('terms_acceptances').select('id').eq('version', TERMS_VERSION).limit(1)
-      .then(({ data, error: e }) => { if (live && !e) setNeedsTerms(!data?.length) })
+      .then(({ data, error: e }) => { if (live && !e) setMissingTerms(!data?.length) })
     return () => { live = false }
   }, [userId])
 

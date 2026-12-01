@@ -449,9 +449,39 @@
 .platform-mfa {
   padding: 16px 18px;
 }
+/* Platform admins (owner only) */
+.ops {
+  display: grid;
+  gap: 12px;
+}
+.ops__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.ops__head .hint {
+  max-width: 62ch;
+  margin: 0;
+}
+.op-row .student-row__main {
+  min-width: 0;
+}
+.op-row .student-row__main .hint {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ops-modal__lead {
+  margin: 4px 0 16px;
+  max-width: 52ch;
+}
 @media (max-width: 640px) {
   .cust-row {
     flex-wrap: wrap;
+  }
+  .ops__head .btn {
+    width: 100%;
   }
 }
 .plataforma {

@@ -3309,6 +3309,7 @@ export type Database = {
           uses: number;
         }[];
       };
+      is_platform_root: { Args: Record<PropertyKey, never>; Returns: boolean };
       platform_events: {
         Args: { p_limit?: number };
         Returns: {
@@ -3353,6 +3354,21 @@ export type Database = {
         };
         Returns: undefined;
       };
+      platform_operators_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          email: string;
+          invited_by: string;
+          is_root: boolean;
+          last_sign_in_at: string;
+          mfa: boolean;
+          pending: boolean;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      platform_remove_operator: { Args: { p_user: string }; Returns: Json };
       platform_whoami: { Args: Record<PropertyKey, never>; Returns: Json };
       public_plans: {
         Args: Record<PropertyKey, never>;

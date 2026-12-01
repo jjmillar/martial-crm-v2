@@ -19,12 +19,15 @@ Branch: `operadores` (one commit per task, PR + Netlify deploy preview; DB push,
   - Risk: (3) authorization.
 - [x] **T2 Edge Function** `supabase/functions/platform-operators` (invite / remove).
   - Test: Deno code reviewed + mocked QA (no Deno runtime locally).
-- [ ] **T3 UI.** Root-only section "Administradores de la plataforma" in the console (list, invite pop-up, remove pop-up); `platform.root` in auth; Bienvenida skips terms for operators.
+- [x] **T3 UI.** Root-only section "Administradores de la plataforma" in the console (list, invite pop-up, remove pop-up); `platform.root` in auth; Bienvenida skips terms for operators.
   - Files: `src/modules/plataforma/Operadores.tsx`, `api.ts`, `PlatformShell.tsx`, `src/lib/auth.tsx`, `src/screens/Bienvenida.tsx`.
   - Test: component test written first; Playwright mocked QA.
   - UI: impeccable (craft-floor)
-- [ ] **T4 Docs.** `docs/security.md` platform section.
+- [x] **T4 Docs.** `docs/security.md` platform section.
 
 ## Log
 - T1: platform_operators.check.mjs written first, RED observed (column is_root missing); after the migration 23/23 PASS; full test:db green (37 files).
 - T2: no Deno runtime locally, so the function was reviewed against invite-member (same client setup) and is exercised through the mocked UI QA; authorization lives in the DB functions covered by T1.
+- T3: Operadores.test.tsx written first, RED observed (module missing); then 5/5 GREEN. Mocked Playwright QA (scratchpad qa-ops.mjs) 40/40 PASS at 390/1440 px, light and dark: list states, owner without remove, validation, server error, invite, remove; an invited operator does not see the section. Fixed after looking at the shots: long emails wrapped on phones, spacing under the pop-up intro. Full suite 96 tests, tsc clean, eslint 0 errors.
+- T4: docs/security.md platform section updated.
+- Pending the user's OK: `db push` of the migration, `supabase functions deploy platform-operators`, merge to main.

@@ -77,6 +77,10 @@ aunque la funcionalidad esté lista.
 - Two-step verification is mandatory: `is_platform_operator()` requires an `aal2` session, so every `platform_*` function and the `platform_plans` policies refuse a password-only session.
 - Least privilege: the operator is not a school member and reads no school data. It sees per-customer aggregates (`platform_customers()`: name, email, schools, active student count, subscription) and changes subscriptions only through `platform_update_subscription()`, which records every change in `subscription_events`.
 - `platform_admins` (the old "sees every school" CEO) is empty; `is_ceo()` no longer matches anyone.
+- **Invited operators (2026-12-01):** the owner's operator is root (`platform_operators.is_root`). Only root, with an aal2 session (`is_platform_root()`), lists operators (`platform_operators_list()`), invites them (Edge Function `platform-operators`, which checks `is_platform_root()` with the caller's token before using the service role) and removes them (`platform_remove_operator()`: never self, never root). There is no public path: nobody can insert into `platform_operators` (writes only through the service role).
+  - An invitation needs an email with no account yet (customer, staff or student), so an operator never shares a session with school data. If saving the operator fails, the new Auth user is deleted.
+  - Invited operators sign in with their email, set a password on `/bienvenida` (no customer terms) and must enroll TOTP before any platform call works. Their password can be reset by email, but the console still needs the second factor.
+  - Removal ends access at once (the table is checked on every call) and deletes the Auth user when it has no other role. Invitations and removals are logged in `platform_operator_events` (no client access).
 - A suspended/cancelled subscription closes the customer's schools for owner, team and students in the RLS helpers (`school_blocked()`), and `is_owner()` turns false so they cannot create schools around the block. Data is kept.
 
 ## Guardians / apoderados (2026-11-19)
