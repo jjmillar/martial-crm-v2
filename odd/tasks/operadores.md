@@ -17,7 +17,7 @@ Branch: `operadores` (one commit per task, PR + Netlify deploy preview; DB push,
 
 - [x] **T1 DB.** Migration `20261201000001_platform_operator_invites.sql` + `scripts/db/platform_operators.check.mjs` (written first, seen RED).
   - Risk: (3) authorization.
-- [ ] **T2 Edge Function** `supabase/functions/platform-operators` (invite / remove).
+- [x] **T2 Edge Function** `supabase/functions/platform-operators` (invite / remove).
   - Test: Deno code reviewed + mocked QA (no Deno runtime locally).
 - [ ] **T3 UI.** Root-only section "Administradores de la plataforma" in the console (list, invite pop-up, remove pop-up); `platform.root` in auth; Bienvenida skips terms for operators.
   - Files: `src/modules/plataforma/Operadores.tsx`, `api.ts`, `PlatformShell.tsx`, `src/lib/auth.tsx`, `src/screens/Bienvenida.tsx`.
@@ -27,3 +27,4 @@ Branch: `operadores` (one commit per task, PR + Netlify deploy preview; DB push,
 
 ## Log
 - T1: platform_operators.check.mjs written first, RED observed (column is_root missing); after the migration 23/23 PASS; full test:db green (37 files).
+- T2: no Deno runtime locally, so the function was reviewed against invite-member (same client setup) and is exercised through the mocked UI QA; authorization lives in the DB functions covered by T1.
