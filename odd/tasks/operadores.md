@@ -30,4 +30,4 @@ Branch: `operadores` (one commit per task, PR + Netlify deploy preview; DB push,
 - T2: no Deno runtime locally, so the function was reviewed against invite-member (same client setup) and is exercised through the mocked UI QA; authorization lives in the DB functions covered by T1.
 - T3: Operadores.test.tsx written first, RED observed (module missing); then 5/5 GREEN. Mocked Playwright QA (scratchpad qa-ops.mjs) 40/40 PASS at 390/1440 px, light and dark: list states, owner without remove, validation, server error, invite, remove; an invited operator does not see the section. Fixed after looking at the shots: long emails wrapped on phones, spacing under the pop-up intro. Full suite 96 tests, tsc clean, eslint 0 errors.
 - T4: docs/security.md platform section updated.
-- Pending the user's OK: `db push` of the migration, `supabase functions deploy platform-operators`, merge to main.
+- 2026-12-01: with the user's OK: migration pushed, types regenerated, function deployed (unauthenticated call → 401), merged to main.
