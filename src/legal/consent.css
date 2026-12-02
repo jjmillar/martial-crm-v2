@@ -296,3 +296,52 @@
     margin: 16mm 14mm;
   }
 }
+
+/* Portal notice and the student's file --------------------------------------------------------------------------- */
+.consent-pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+.consent-pending__text {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 4px;
+}
+.consent-pending__text .hint {
+  margin: 0;
+}
+.consent-file {
+  display: grid;
+  gap: 12px;
+}
+.consent-file__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.consent-file__text {
+  display: grid;
+  gap: 2px;
+}
+.consent-file__text h2,
+.consent-file__text .hint {
+  margin: 0;
+}
+.consent-file__actions {
+  margin: 0;
+}
+.consent-field__icon.is-ok {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--ok);
+}
+.consent-doc--full {
+  max-height: min(62vh, 640px);
+}
+@media (max-width: 520px) {
+  .consent-pending .btn {
+    width: 100%;
+  }
+}

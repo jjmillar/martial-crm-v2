@@ -22,7 +22,7 @@ Branch: `consentimientos` (one commit per task, PR + Netlify deploy preview; DB 
 - [x] **T3 Trial booking.** `TrialBooking.tsx`: birth date of who takes the class + consent pop-up before booking.
 - [x] **T4 Student sign-up.** `SignupForm.tsx` + `account-signup` (consent required for kind alumno; rollback on failure).
 - [x] **T5 Mis hijos.** `MisHijos.tsx` / `guardian.ts`: the guardian signs for a minor child.
-- [ ] **T6 Portal + school view.** Pending notice in the portal (own + children); consent status, view and print in the student's file; consent of a trial booking in Asistencia.
+- [x] **T6 Portal + school view.** Pending notice in the portal (own + children); consent status, view and print in the student's file; consent of a trial booking in Asistencia.
 - [ ] **T7 Docs.** `docs/security.md`, legal notes; the user is told this is a standard text to be reviewed by a lawyer.
 
 ## Log
@@ -31,3 +31,4 @@ Branch: `consentimientos` (one commit per task, PR + Netlify deploy preview; DB 
 - T3: TrialBooking.test.tsx written first, RED observed (no 'Nombre de quien toma la clase' field); then GREEN.
 - T4: SignupForm.test.tsx written AFTER the code (no RED observed): it covers that a student can't sign up without the consent and that it is sent with guardian_consent derived from the guardian's signature. account-signup has no Deno runtime here: reviewed; it deletes the new user if record_signup_consent fails.
 - T5: guardian.test.ts written after the code (no RED): request carries the consent; DB errors explained. The adult-child case shows a note and signs later from the portal.
+- T6: views written without a dedicated unit test (covered by the mocked Playwright QA below); DB types for consents hand-added until the real regen after db push. Full suite 106 tests, tsc clean, eslint 0 errors.

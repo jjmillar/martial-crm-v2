@@ -3,6 +3,7 @@ import { usePersisted } from '../../lib/persist'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { useSchool } from '../../lib/school'
+import { TrialConsentLink } from '../../legal/ConsentViews'
 import { longDate, todayIso } from '../../lib/dates'
 import { hhmm } from '../../lib/weekdays'
 import { Icon } from '../../ui/Icon'
@@ -43,6 +44,9 @@ function SessionBody({ session, trials, onClose }: { session: Session; trials: T
   const v = view(session)
   const today = todayIso()
   const canMark = classStarted(date, session.start_time)
+  // The signed consents (health data) are read by the school's admins only.
+  const { role } = useSchool()
+  const admin = role === 'admin' || role === 'ceo'
   return (
     <>
       <div className="modal__head">
@@ -65,6 +69,7 @@ function SessionBody({ session, trials, onClose }: { session: Session; trials: T
                   <a href={`tel:${t.phone.replace(/\s/g, '')}`}>{t.phone}</a>
                   {' · '}<a href={`https://wa.me/${t.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
                   {t.email && <> · <a href={`mailto:${t.email}`}>{t.email}</a></>}
+                  {admin && <> · <TrialConsentLink trialId={t.id} name={t.name} /></>}
                 </span>
                 {t.notes && <span className="hint">“{t.notes}”</span>}
               </li>

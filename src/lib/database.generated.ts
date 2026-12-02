@@ -631,6 +631,88 @@ export type Database = {
           },
         ];
       };
+      consents: {
+        Row: {
+          account_request_id: string | null;
+          child_request_id: string | null;
+          emergency_name: string;
+          emergency_phone: string;
+          health_notes: string | null;
+          id: string;
+          image_ok: boolean;
+          ip: string | null;
+          kind: Database["public"]["Enums"]["consent_kind"];
+          minor: boolean;
+          participant_birth: string;
+          participant_name: string;
+          participant_rut: string | null;
+          school_id: string;
+          signature: string;
+          signed_at: string;
+          signer_name: string;
+          signer_relation: Database["public"]["Enums"]["consent_relation"];
+          signer_rut: string;
+          signer_user_id: string | null;
+          student_id: string | null;
+          trial_booking_id: string | null;
+          user_agent: string | null;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_request_id?: string | null;
+          child_request_id?: string | null;
+          emergency_name: string;
+          emergency_phone: string;
+          health_notes?: string | null;
+          id?: string;
+          image_ok?: boolean;
+          ip?: string | null;
+          kind: Database["public"]["Enums"]["consent_kind"];
+          minor: boolean;
+          participant_birth: string;
+          participant_name: string;
+          participant_rut?: string | null;
+          school_id: string;
+          signature: string;
+          signed_at?: string;
+          signer_name: string;
+          signer_relation: Database["public"]["Enums"]["consent_relation"];
+          signer_rut: string;
+          signer_user_id?: string | null;
+          student_id?: string | null;
+          trial_booking_id?: string | null;
+          user_agent?: string | null;
+          version: string;
+        };
+        Update: {
+          account_request_id?: string | null;
+          child_request_id?: string | null;
+          emergency_name?: string;
+          emergency_phone?: string;
+          health_notes?: string | null;
+          id?: string;
+          image_ok?: boolean;
+          ip?: string | null;
+          kind?: Database["public"]["Enums"]["consent_kind"];
+          minor?: boolean;
+          participant_birth?: string;
+          participant_name?: string;
+          participant_rut?: string | null;
+          school_id?: string;
+          signature?: string;
+          signed_at?: string;
+          signer_name?: string;
+          signer_relation?: Database["public"]["Enums"]["consent_relation"];
+          signer_rut?: string;
+          signer_user_id?: string | null;
+          student_id?: string | null;
+          trial_booking_id?: string | null;
+          user_agent?: string | null;
+          version?: string;
+        };
+        Relationships: [];
+      };
       classes: {
         Row: {
           active: boolean;
@@ -3404,6 +3486,22 @@ export type Database = {
         Returns: undefined;
       };
       platform_whoami: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_consent_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          birth_date: string;
+          consent_id: string;
+          minor: boolean;
+          name: string;
+          own: boolean;
+          school_id: string;
+          signed_at: string;
+          student_id: string;
+          version: string;
+        }[];
+      };
+      sign_student_consent: { Args: { p_consent: Json; p_student: string }; Returns: string };
+      current_consent_version: { Args: Record<PropertyKey, never>; Returns: string };
       public_plans: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3687,6 +3785,8 @@ export type Database = {
       xp_to_reach: { Args: { p_level: number }; Returns: number };
     };
     Enums: {
+      consent_kind: "prueba" | "alumno";
+      consent_relation: "titular" | "madre" | "padre" | "representante";
       billing_cycle: "mensual" | "trimestral" | "semestral" | "anual" | "unico";
       class_level:
         | "todos"
