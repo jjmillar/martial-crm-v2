@@ -162,3 +162,10 @@ aunque la funcionalidad esté lista.
 ## Lista de precios pública (2026-11-27, migration 20261127000006)
 - `public_plans()`: security definer, ejecutable por `anon`. Devuelve solo planes activos de pago y solo columnas de una lista de precios (sin clientes ni conteos). La tabla `platform_plans` sigue cerrada para `anon`.
 - `security.check.mjs` mantiene la lista blanca de RPC anónimas: book_trial, public_plans, school_landing, student_public_profile.
+
+## Informed consents (2026-12-02)
+- `consents` is append-only evidence: written only by security-definer functions (`book_trial`, `record_signup_consent` — service role only, `request_child`, `sign_student_consent`) through the internal `record_consent()` (no grants); no client insert, update or delete.
+- Validated in the database: current text version (`current_consent_version()`), acceptance, valid signer RUT, emergency phone, PNG data-URL signature (≤ 300 KB) and the age rule: under 18 (computed from the birth date) the signer must be the mother, father or legal representative; an adult signs as titular (`consents_signer_matches_age`).
+- Evidence: signer name/RUT/relation, drawn signature, `signed_at`, IP (`request_ip()`) and user agent (simple electronic signature, Ley 19.799).
+- Health notes are sensitive data (Ley 21.719): RLS lets only the school's admins/owner, the signer and the student (or guardian) read consents; teachers (`user` role) do not.
+- Abuse limits: trial bookings keep their IP rate limit; `sign_student_consent` allows 10 signatures per hour per account.

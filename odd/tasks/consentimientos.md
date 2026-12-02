@@ -23,7 +23,7 @@ Branch: `consentimientos` (one commit per task, PR + Netlify deploy preview; DB 
 - [x] **T4 Student sign-up.** `SignupForm.tsx` + `account-signup` (consent required for kind alumno; rollback on failure).
 - [x] **T5 Mis hijos.** `MisHijos.tsx` / `guardian.ts`: the guardian signs for a minor child.
 - [x] **T6 Portal + school view.** Pending notice in the portal (own + children); consent status, view and print in the student's file; consent of a trial booking in Asistencia.
-- [ ] **T7 Docs.** `docs/security.md`, legal notes; the user is told this is a standard text to be reviewed by a lawyer.
+- [x] **T7 Docs.** `docs/security.md`, legal notes; the user is told this is a standard text to be reviewed by a lawyer.
 
 ## Log
 - T1: consents.check.mjs written first, RED observed (current_consent_version missing); then 39/39 PASS. trials_tasks and guardians checks now pass a consent. security.check caught an unneeded anon grant on current_consent_version → removed. Full test:db green.
@@ -32,3 +32,6 @@ Branch: `consentimientos` (one commit per task, PR + Netlify deploy preview; DB 
 - T4: SignupForm.test.tsx written AFTER the code (no RED observed): it covers that a student can't sign up without the consent and that it is sent with guardian_consent derived from the guardian's signature. account-signup has no Deno runtime here: reviewed; it deletes the new user if record_signup_consent fails.
 - T5: guardian.test.ts written after the code (no RED): request carries the consent; DB errors explained. The adult-child case shows a note and signs later from the portal.
 - T6: views written without a dedicated unit test (covered by the mocked Playwright QA below); DB types for consents hand-added until the real regen after db push. Full suite 106 tests, tsc clean, eslint 0 errors.
+- QA (scratchpad qa-consent.mjs, mocked Supabase, 390/1440 px, light and dark): 52 PASS — trial booking signed by a mother for a 10-year-old (sends a PNG signature), sign-up signed by an adult, portal notice + signing, student file with the signed sheet (signature + IP). The automated "print hides the page" check fails under emulated print media (the open dialog stays in the top layer of the emulation); the real print output was checked as a PDF instead: three pages with only the sheet, the logo, the text and the signature block. Fixed after looking at the shots: portal notice stretched in the bento (flex-direction), icon circle invisible in light.
+- T7: docs/security.md section added.
+- Pending the user's OK: db push, deploy of account-signup, merge.

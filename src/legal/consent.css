@@ -236,7 +236,7 @@
   height: 34px;
   flex: none;
   border-radius: 50%;
-  background: var(--seg-on);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
   color: var(--muted);
 }
 .consent-field.is-signed .consent-field__icon {
@@ -300,6 +300,7 @@
 /* Portal notice and the student's file --------------------------------------------------------------------------- */
 .consent-pending {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
