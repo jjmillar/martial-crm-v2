@@ -631,165 +631,6 @@ export type Database = {
           },
         ];
       };
-      consent_documents: {
-        Row: {
-          active: boolean;
-          audiences: Database["public"]["Enums"]["consent_audience"][];
-          body: string;
-          created_at: string;
-          id: string;
-          position: number;
-          required: boolean;
-          school_id: string;
-          title: string;
-          updated_at: string;
-          updated_by: string | null;
-          version: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          active?: boolean;
-          audiences: Database["public"]["Enums"]["consent_audience"][];
-          body: string;
-          created_at?: string;
-          id?: string;
-          position?: number;
-          required?: boolean;
-          school_id: string;
-          title: string;
-          updated_at?: string;
-          updated_by?: string | null;
-          version?: number;
-        };
-        Update: {
-          active?: boolean;
-          audiences?: Database["public"]["Enums"]["consent_audience"][];
-          body?: string;
-          created_at?: string;
-          id?: string;
-          position?: number;
-          required?: boolean;
-          school_id?: string;
-          title?: string;
-          updated_at?: string;
-          updated_by?: string | null;
-          version?: number;
-        };
-        Relationships: [];
-      };
-      consent_items: {
-        Row: {
-          accepted: boolean;
-          body: string;
-          document_id: string | null;
-          id: string;
-          required: boolean;
-          school_id: string;
-          signature_id: string;
-          title: string;
-          version: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          accepted: boolean;
-          body: string;
-          document_id?: string | null;
-          id?: string;
-          required: boolean;
-          school_id: string;
-          signature_id: string;
-          title: string;
-          version: number;
-        };
-        Update: {
-          accepted?: boolean;
-          body?: string;
-          document_id?: string | null;
-          id?: string;
-          required?: boolean;
-          school_id?: string;
-          signature_id?: string;
-          title?: string;
-          version?: number;
-        };
-        Relationships: [{ foreignKeyName: "consent_items_signature_id_fkey"; columns: ["signature_id"]; isOneToOne: false; referencedRelation: "consent_signatures"; referencedColumns: ["id"] }];
-      };
-      consent_signatures: {
-        Row: {
-          account_request_id: string | null;
-          child_request_id: string | null;
-          emergency_name: string;
-          emergency_phone: string;
-          health_notes: string | null;
-          id: string;
-          ip: string | null;
-          kind: Database["public"]["Enums"]["consent_kind"];
-          minor: boolean;
-          participant_birth: string;
-          participant_name: string;
-          participant_rut: string | null;
-          school_id: string;
-          signature: string;
-          signed_at: string;
-          signer_name: string;
-          signer_relation: Database["public"]["Enums"]["consent_relation"];
-          signer_rut: string;
-          signer_user_id: string | null;
-          student_id: string | null;
-          trial_booking_id: string | null;
-          user_agent: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          account_request_id?: string | null;
-          child_request_id?: string | null;
-          emergency_name: string;
-          emergency_phone: string;
-          health_notes?: string | null;
-          id?: string;
-          ip?: string | null;
-          kind: Database["public"]["Enums"]["consent_kind"];
-          minor: boolean;
-          participant_birth: string;
-          participant_name: string;
-          participant_rut?: string | null;
-          school_id: string;
-          signature: string;
-          signed_at?: string;
-          signer_name: string;
-          signer_relation: Database["public"]["Enums"]["consent_relation"];
-          signer_rut: string;
-          signer_user_id?: string | null;
-          student_id?: string | null;
-          trial_booking_id?: string | null;
-          user_agent?: string | null;
-        };
-        Update: {
-          account_request_id?: string | null;
-          child_request_id?: string | null;
-          emergency_name?: string;
-          emergency_phone?: string;
-          health_notes?: string | null;
-          id?: string;
-          ip?: string | null;
-          kind?: Database["public"]["Enums"]["consent_kind"];
-          minor?: boolean;
-          participant_birth?: string;
-          participant_name?: string;
-          participant_rut?: string | null;
-          school_id?: string;
-          signature?: string;
-          signed_at?: string;
-          signer_name?: string;
-          signer_relation?: Database["public"]["Enums"]["consent_relation"];
-          signer_rut?: string;
-          signer_user_id?: string | null;
-          student_id?: string | null;
-          trial_booking_id?: string | null;
-          user_agent?: string | null;
-        };
-        Relationships: [];
-      };
       classes: {
         Row: {
           active: boolean;
@@ -871,6 +712,231 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "teachers";
             referencedColumns: ["id", "school_id"];
+          },
+        ];
+      };
+      consent_documents: {
+        Row: {
+          active: boolean;
+          audiences: Database["public"]["Enums"]["consent_audience"][];
+          body: string;
+          created_at: string;
+          id: string;
+          position: number;
+          required: boolean;
+          school_id: string;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          audiences: Database["public"]["Enums"]["consent_audience"][];
+          body: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          required?: boolean;
+          school_id: string;
+          title: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          active?: boolean;
+          audiences?: Database["public"]["Enums"]["consent_audience"][];
+          body?: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          required?: boolean;
+          school_id?: string;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "consent_documents_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      consent_items: {
+        Row: {
+          accepted: boolean;
+          body: string;
+          document_id: string | null;
+          id: string;
+          required: boolean;
+          school_id: string;
+          signature_id: string;
+          title: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted: boolean;
+          body: string;
+          document_id?: string | null;
+          id?: string;
+          required: boolean;
+          school_id: string;
+          signature_id: string;
+          title: string;
+          version: number;
+        };
+        Update: {
+          accepted?: boolean;
+          body?: string;
+          document_id?: string | null;
+          id?: string;
+          required?: boolean;
+          school_id?: string;
+          signature_id?: string;
+          title?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "consent_items_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "consent_documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "consent_items_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "consent_items_signature_id_fkey";
+            columns: ["signature_id"];
+            isOneToOne: false;
+            referencedRelation: "consent_signatures";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      consent_signatures: {
+        Row: {
+          account_request_id: string | null;
+          child_request_id: string | null;
+          emergency_name: string;
+          emergency_phone: string;
+          health_notes: string | null;
+          id: string;
+          ip: string | null;
+          kind: Database["public"]["Enums"]["consent_kind"];
+          minor: boolean;
+          participant_birth: string;
+          participant_name: string;
+          participant_rut: string | null;
+          school_id: string;
+          signature: string;
+          signed_at: string;
+          signer_name: string;
+          signer_relation: Database["public"]["Enums"]["consent_relation"];
+          signer_rut: string;
+          signer_user_id: string | null;
+          student_id: string | null;
+          trial_booking_id: string | null;
+          user_agent: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_request_id?: string | null;
+          child_request_id?: string | null;
+          emergency_name: string;
+          emergency_phone: string;
+          health_notes?: string | null;
+          id?: string;
+          ip?: string | null;
+          kind: Database["public"]["Enums"]["consent_kind"];
+          minor: boolean;
+          participant_birth: string;
+          participant_name: string;
+          participant_rut?: string | null;
+          school_id: string;
+          signature: string;
+          signed_at?: string;
+          signer_name: string;
+          signer_relation: Database["public"]["Enums"]["consent_relation"];
+          signer_rut: string;
+          signer_user_id?: string | null;
+          student_id?: string | null;
+          trial_booking_id?: string | null;
+          user_agent?: string | null;
+        };
+        Update: {
+          account_request_id?: string | null;
+          child_request_id?: string | null;
+          emergency_name?: string;
+          emergency_phone?: string;
+          health_notes?: string | null;
+          id?: string;
+          ip?: string | null;
+          kind?: Database["public"]["Enums"]["consent_kind"];
+          minor?: boolean;
+          participant_birth?: string;
+          participant_name?: string;
+          participant_rut?: string | null;
+          school_id?: string;
+          signature?: string;
+          signed_at?: string;
+          signer_name?: string;
+          signer_relation?: Database["public"]["Enums"]["consent_relation"];
+          signer_rut?: string;
+          signer_user_id?: string | null;
+          student_id?: string | null;
+          trial_booking_id?: string | null;
+          user_agent?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "consent_signatures_account_request_id_fkey";
+            columns: ["account_request_id"];
+            isOneToOne: false;
+            referencedRelation: "account_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "consent_signatures_child_request_id_fkey";
+            columns: ["child_request_id"];
+            isOneToOne: false;
+            referencedRelation: "child_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "consent_signatures_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "consent_signatures_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "consent_signatures_trial_booking_id_fkey";
+            columns: ["trial_booking_id"];
+            isOneToOne: false;
+            referencedRelation: "trial_bookings";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -3217,6 +3283,7 @@ export type Database = {
       billing_owner_ok: { Args: Record<PropertyKey, never>; Returns: boolean };
       book_trial: {
         Args: {
+          p_consent?: Json;
           p_date: string;
           p_email?: string;
           p_name: string;
@@ -3463,6 +3530,19 @@ export type Database = {
           status: Database["public"]["Enums"]["subscription_status"];
         }[];
       };
+      my_consent_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          birth_date: string;
+          minor: boolean;
+          missing: number;
+          name: string;
+          own: boolean;
+          school_id: string;
+          signed_at: string;
+          student_id: string;
+        }[];
+      };
       my_student_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
       my_subscription: { Args: Record<PropertyKey, never>; Returns: Json };
       my_ward_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
@@ -3563,32 +3643,6 @@ export type Database = {
         Returns: undefined;
       };
       platform_whoami: { Args: Record<PropertyKey, never>; Returns: Json };
-      my_consent_status: {
-        Args: Record<PropertyKey, never>;
-        Returns: {
-          birth_date: string;
-          minor: boolean;
-          missing: number;
-          name: string;
-          own: boolean;
-          school_id: string;
-          signed_at: string;
-          student_id: string;
-        }[];
-      };
-      school_consent_documents: {
-        Args: { p_slug: string };
-        Returns: {
-          audiences: Database["public"]["Enums"]["consent_audience"][];
-          body: string;
-          id: string;
-          position: number;
-          required: boolean;
-          title: string;
-          version: number;
-        }[];
-      };
-      sign_student_consent: { Args: { p_consent: Json; p_student: string }; Returns: string };
       public_plans: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3617,6 +3671,26 @@ export type Database = {
           p_window_seconds: number;
         };
         Returns: boolean;
+      };
+      record_consent: {
+        Args: {
+          p_account_request: string;
+          p_birth: string;
+          p_c: Json;
+          p_child_request: string;
+          p_kind: Database["public"]["Enums"]["consent_kind"];
+          p_participant: string;
+          p_participant_rut: string;
+          p_school: string;
+          p_signer: string;
+          p_student: string;
+          p_trial: string;
+        };
+        Returns: string;
+      };
+      record_signup_consent: {
+        Args: { p_consent: Json; p_request: string };
+        Returns: string;
       };
       redeem_discount: {
         Args: { p_code: string; p_payment_id: string };
@@ -3653,6 +3727,7 @@ export type Database = {
         Args: {
           p_address: string;
           p_birth_date: string;
+          p_consent?: Json;
           p_email: string;
           p_first_last_name: string;
           p_first_name: string;
@@ -3752,6 +3827,18 @@ export type Database = {
         Returns: undefined;
       };
       school_blocked: { Args: { p_school_id: string }; Returns: boolean };
+      school_consent_documents: {
+        Args: { p_slug: string };
+        Returns: {
+          audiences: Database["public"]["Enums"]["consent_audience"][];
+          body: string;
+          id: string;
+          position: number;
+          required: boolean;
+          title: string;
+          version: number;
+        }[];
+      };
       school_landing: { Args: { p_slug: string }; Returns: Json };
       school_owner: {
         Args: { p_school_id: string };
@@ -3772,6 +3859,10 @@ export type Database = {
           teachers_active: number;
         }[];
       };
+      seed_consent_documents: {
+        Args: { p_school: string };
+        Returns: undefined;
+      };
       set_class_details: {
         Args: { p_blocks: Json; p_class_id: string; p_tag_ids: string[] };
         Returns: undefined;
@@ -3791,6 +3882,10 @@ export type Database = {
       set_teacher_specialties: {
         Args: { p_specialty_ids: string[]; p_teacher_id: string };
         Returns: undefined;
+      };
+      sign_student_consent: {
+        Args: { p_consent: Json; p_student: string };
+        Returns: string;
       };
       storage_school_id: { Args: { p_name: string }; Returns: string };
       student_achievements: { Args: { p_student_id: string }; Returns: Json };
@@ -3872,9 +3967,6 @@ export type Database = {
       xp_to_reach: { Args: { p_level: number }; Returns: number };
     };
     Enums: {
-      consent_audience: "prueba" | "alumno" | "menor";
-      consent_kind: "prueba" | "alumno";
-      consent_relation: "titular" | "madre" | "padre" | "representante";
       billing_cycle: "mensual" | "trimestral" | "semestral" | "anual" | "unico";
       class_level:
         | "todos"
@@ -3883,6 +3975,9 @@ export type Database = {
         | "avanzado"
         | "ninos"
         | "competicion";
+      consent_audience: "prueba" | "alumno" | "menor";
+      consent_kind: "prueba" | "alumno";
+      consent_relation: "titular" | "madre" | "padre" | "representante";
       discount_scope: "pago" | "plan";
       enrollment_status: "activa" | "pausada" | "cancelada" | "pendiente";
       expense_category:
@@ -4049,6 +4144,9 @@ export const Constants = {
         "ninos",
         "competicion",
       ],
+      consent_audience: ["prueba", "alumno", "menor"],
+      consent_kind: ["prueba", "alumno"],
+      consent_relation: ["titular", "madre", "padre", "representante"],
       discount_scope: ["pago", "plan"],
       enrollment_status: ["activa", "pausada", "cancelada", "pendiente"],
       expense_category: [
