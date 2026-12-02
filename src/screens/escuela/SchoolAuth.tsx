@@ -47,7 +47,8 @@ export function SchoolSignup() {
       <SignupForm
         onClaim={() => setClaim(true)}
         kind="alumno"
-        school={{ id: s.id, slug: s.slug }}
+        school={{ id: s.id, slug: s.slug, name: s.name, logo_url: s.logo_url, address: s.address, city: s.city,
+          arts: [...new Set((s.schedule ?? []).map((x) => x.discipline).filter((d): d is string => Boolean(d)))] }}
         loginTo={`/e/${s.slug}/ingresar`}
         head={
           <>

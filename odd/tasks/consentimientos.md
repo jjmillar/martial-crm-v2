@@ -19,8 +19,8 @@ Branch: `consentimientos` (one commit per task, PR + Netlify deploy preview; DB 
 - [x] **T1 DB.** Migration `20261202000001_consents.sql` + `scripts/db/consents.check.mjs` (written first, RED seen); old checks updated for the new `book_trial` / `request_child` arguments.
 - [x] **T2 Consent document + signing UI.** `src/legal/consent.tsx` (versioned text), `ConsentSheet` (logo, text, data, signature, print), `SignaturePad`, `ConsentForm` (signer, relation, emergency contact, health notes, image toggle, accept toggle, signature). Unit tests first.
   - UI: impeccable (craft-floor)
-- [ ] **T3 Trial booking.** `TrialBooking.tsx`: birth date of who takes the class + consent pop-up before booking.
-- [ ] **T4 Student sign-up.** `SignupForm.tsx` + `account-signup` (consent required for kind alumno; rollback on failure).
+- [x] **T3 Trial booking.** `TrialBooking.tsx`: birth date of who takes the class + consent pop-up before booking.
+- [x] **T4 Student sign-up.** `SignupForm.tsx` + `account-signup` (consent required for kind alumno; rollback on failure).
 - [ ] **T5 Mis hijos.** `MisHijos.tsx` / `guardian.ts`: the guardian signs for a minor child.
 - [ ] **T6 Portal + school view.** Pending notice in the portal (own + children); consent status, view and print in the student's file; consent of a trial booking in Asistencia.
 - [ ] **T7 Docs.** `docs/security.md`, legal notes; the user is told this is a standard text to be reviewed by a lawyer.
@@ -28,3 +28,5 @@ Branch: `consentimientos` (one commit per task, PR + Netlify deploy preview; DB 
 ## Log
 - T1: consents.check.mjs written first, RED observed (current_consent_version missing); then 39/39 PASS. trials_tasks and guardians checks now pass a consent. security.check caught an unneeded anon grant on current_consent_version → removed. Full test:db green.
 - T2: consent.test.tsx written first, RED observed (ConsentForm missing); then 6/6 GREEN. Constants split into consentModel.ts so no new lint warnings.
+- T3: TrialBooking.test.tsx written first, RED observed (no 'Nombre de quien toma la clase' field); then GREEN.
+- T4: SignupForm.test.tsx written AFTER the code (no RED observed): it covers that a student can't sign up without the consent and that it is sent with guardian_consent derived from the guardian's signature. account-signup has no Deno runtime here: reviewed; it deletes the new user if record_signup_consent fails.
