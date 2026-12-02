@@ -1,0 +1,298 @@
+/* Informed consent: the sheet (screen + print), the signing form and the signature pad. */
+
+/* The sheet ---------------------------------------------------------------------------------------------------- */
+.consent-sheet {
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.consent-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.consent-sheet__logo {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+}
+.consent-sheet__mono {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--seg-on);
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.consent-sheet__head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.consent-sheet__school {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.consent-sheet__addr {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.consent-sheet__title {
+  margin: 18px 0 4px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.consent-sheet__meta {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.consent-sheet__who {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 18px;
+  margin: 0 0 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.consent-sheet__who div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.consent-sheet__who dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.consent-sheet__who dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.consent-sheet__wide {
+  grid-column: 1 / -1;
+}
+.consent-sheet__body {
+  max-width: 72ch;
+}
+.consent-sheet__body h3 {
+  margin: 18px 0 4px;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+.consent-sheet__body p,
+.consent-sheet__body ul {
+  margin: 0 0 8px;
+}
+.consent-sheet__body ul {
+  padding-left: 1.2em;
+}
+.consent-sheet__body li + li {
+  margin-top: 3px;
+}
+.consent-sheet__sign {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+.consent-sheet__signature {
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fff;
+}
+.consent-sheet__evidence {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.consent-sheet__blank {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 26px 24px;
+  margin-top: 26px;
+}
+.consent-sheet__line {
+  padding-top: 30px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.consent-sheet__line span {
+  display: block;
+  transform: translateY(calc(100% + 6px));
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* Signing form (inside the pop-up) --------------------------------------------------------------------------- */
+.consent-form {
+  display: grid;
+  gap: 14px;
+}
+.consent-form__lead {
+  margin: -4px 0 0;
+}
+.consent-doc {
+  max-height: min(46vh, 440px);
+  overflow-y: auto;
+  padding: 18px 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  overscroll-behavior: contain;
+}
+.consent-doc:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.consent-form__h {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+.consent-form__fine {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+/* Signature pad: ink on paper in both themes, because it ends on a printed sheet */
+.sig {
+  display: grid;
+  gap: 8px;
+}
+.sig__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sig__paper {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: #fbfbf8;
+  overflow: hidden;
+}
+.sig__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sig__hint {
+  position: absolute;
+  inset: 0 0 22% 0;
+  display: grid;
+  place-items: center;
+  color: #77777f;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+.sig__line {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 22%;
+  border-bottom: 1px dashed #b9b9c0;
+  pointer-events: none;
+}
+.sig__clear {
+  justify-self: start;
+}
+
+/* The consent step inside a form ------------------------------------------------------------------------------ */
+.consent-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+}
+.consent-field.is-signed {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+}
+.consent-field__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--seg-on);
+  color: var(--muted);
+}
+.consent-field.is-signed .consent-field__icon {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--ok);
+}
+.consent-field__main {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 2px;
+  min-width: 0;
+}
+.consent-field .btn {
+  flex: none;
+}
+@media (max-width: 520px) {
+  .consent-field .btn {
+    width: 100%;
+  }
+  .consent-doc {
+    padding: 14px 12px 18px;
+  }
+}
+
+/* Printing one sheet: everything else is hidden, the sheet is black on white ---------------------------------- */
+.consent-print {
+  display: none;
+}
+@media print {
+  body.is-printing-consent > *:not(.consent-print) {
+    display: none !important;
+  }
+  body.is-printing-consent {
+    background: #fff !important;
+  }
+  body.is-printing-consent .consent-print {
+    display: block;
+    --text: #111;
+    --muted: #444;
+    --line: #cfcfd4;
+    --line-strong: #8a8a92;
+    --seg-on: #eee;
+    color: #111;
+    background: #fff;
+  }
+  .consent-print .consent-sheet {
+    font-size: 10.5pt;
+  }
+  .consent-print .consent-sheet__body h3 {
+    break-after: avoid;
+  }
+  .consent-print .consent-sheet__sign,
+  .consent-print .consent-sheet__blank {
+    break-inside: avoid;
+  }
+  @page {
+    margin: 16mm 14mm;
+  }
+}
