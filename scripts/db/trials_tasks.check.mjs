@@ -21,9 +21,9 @@ const longDesc = await tryAs(db, O1, q("update public.classes set description=re
 check('class description is capped at 300 characters', !longDesc.ok, longDesc.err)
 const landing = async () => (await as(db, null, q("select public.school_landing('dojo-a') l"))).rows[0].l
 // Every booking carries the signed informed consent (consents.check.mjs covers its rules).
-const V = (await db.query('select public.current_consent_version() v')).rows[0].v
-const CONSENT = JSON.stringify({ version: V, accepted: true, participant_birth: '1990-05-01', signer_name: 'Pedro Pérez', signer_rut: '11111111-1', signer_relation: 'titular',
-  emergency_name: 'Ana Soto', emergency_phone: '+56 9 1234 5678', image_ok: false, signature: 'data:image/png;base64,iVBORw0KGgo=' })
+const trialDocs = (await db.query("select id, version from public.consent_documents where school_id=$1 and active and audiences && array['prueba']::public.consent_audience[]", [a])).rows
+const CONSENT = JSON.stringify({ participant_birth: '1990-05-01', signer_name: 'Pedro Pérez', signer_rut: '11111111-1', signer_relation: 'titular',
+  emergency_name: 'Ana Soto', emergency_phone: '+56 9 1234 5678', signature: 'data:image/png;base64,iVBORw0KGgo=', documents: trialDocs.map((d) => ({ ...d, accepted: true })) })
 const book = (slug, blockId, date, name, phone, extra = ',null,null') => tryAs(db, null, q("select public.book_trial('" + slug + "',$1," + date + ",'" + name + "','" + phone + "'" + extra + ",$3::jsonb) id"), [blockId, day, CONSENT])
 
 // Landing: hidden until enabled

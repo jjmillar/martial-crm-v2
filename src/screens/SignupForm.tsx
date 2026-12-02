@@ -7,15 +7,17 @@ import { Icon } from '../ui/Icon'
 import { todayIso, yearsSince } from '../lib/dates'
 import { TermsConsent } from '../legal/TermsConsent'
 import { TERMS_VERSION } from '../legal/legal'
+import { useQuery } from '@tanstack/react-query'
 import { ConsentField } from '../legal/ConsentField'
-import type { ConsentInput } from '../legal/consentModel'
+import { publicConsentDocuments, publicDocsKey } from '../legal/api'
+import { consentNeeded, type ConsentInput } from '../legal/consentModel'
 
 const ACTIVE_SCHOOL_KEY = 'mcrm.activeSchool'
 
 type Props = {
   kind: 'ceo' | 'alumno'
   /** Student sign-up: the school (its logo and name go on the informed consent sheet). */
-  school?: { id: string; slug: string; name?: string; logo_url?: string | null; address?: string | null; city?: string | null; arts?: string[] }
+  school?: { id: string; slug: string; name?: string; logo_url?: string | null; address?: string | null; city?: string | null }
   head: ReactNode
   loginTo: string
   /** School sign-up only: switch to "I have a code from my guardian". */
@@ -30,6 +32,8 @@ export function SignupForm({ kind, school, head, loginTo, onClaim }: Props) {
   const [show, setShow] = useState(false)
   const [terms, setTerms] = useState(false)
   const [consent, setConsent] = useState<ConsentInput | null>(null)
+  const docs = useQuery({ queryKey: publicDocsKey(school?.slug), queryFn: () => publicConsentDocuments(school!.slug), enabled: kind === 'alumno' && Boolean(school) })
+  const documents = docs.data ?? []
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const set = (k: keyof typeof f, v: string) => { setF((x) => ({ ...x, [k]: v })); setError(null) }
@@ -55,7 +59,8 @@ export function SignupForm({ kind, school, head, loginTo, onClaim }: Props) {
     if (f.password.length < 8) return setError('La contraseña debe tener al menos 8 caracteres.')
     if (f.password !== f.password2) return setError('Las contraseñas no coinciden.')
     if (!terms) return setError('Para crear la cuenta debes aceptar los términos y la política de privacidad.')
-    if (student && !consent) return setError('Falta firmar el consentimiento informado.')
+    if (student && docs.isLoading) return setError('Cargando el consentimiento informado. Intenta de nuevo en un segundo.')
+    if (student && !consent && consentNeeded(documents, 'alumno', participant)) return setError('Falta firmar el consentimiento informado.')
     setBusy(true)
     const { error: fnError } = await supabase.functions.invoke('account-signup', {
       body: { kind, school_slug: school?.slug, first_name: f.first_name, first_last_name: f.first_last_name, rut,
@@ -125,7 +130,7 @@ export function SignupForm({ kind, school, head, loginTo, onClaim }: Props) {
         <ConsentField
           isolate
           school={{ name: school.name ?? '', logo_url: school.logo_url ?? null, address: school.address, city: school.city }}
-          kind="alumno" participant={participant} arts={school.arts} value={consent} onChange={(v) => { setConsent(v); setError(null) }}
+          kind="alumno" participant={participant} documents={documents} value={consent} onChange={(v) => { setConsent(v); setError(null) }}
           missing="Completa tu nombre, apellidos, RUT y fecha de nacimiento para firmarlo."
         />
       )}

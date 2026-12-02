@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { dayMonth, todayIso } from '../../lib/dates'
 import { hhmm, isoWeekday, weekdayLong, weekdayShort } from '../../lib/weekdays'
@@ -7,7 +7,8 @@ import { Icon } from '../../ui/Icon'
 import { levelLabel } from '../../modules/clases/api'
 import type { ClassLevel } from '../../lib/database.types'
 import { ConsentField } from '../../legal/ConsentField'
-import type { ConsentInput } from '../../legal/consentModel'
+import { publicConsentDocuments, publicDocsKey } from '../../legal/api'
+import { consentNeeded, type ConsentInput } from '../../legal/consentModel'
 import type { Landing } from './api'
 
 type Slot = NonNullable<Landing['trial']>['slots'][number]
@@ -33,7 +34,9 @@ export function TrialBooking({ s }: { s: Landing }) {
   // Who takes the class: the consent is signed for this person (by a parent or legal representative if under 18).
   const participant = f.name.trim().length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(f.birth) && f.birth <= todayIso() && f.birth >= '1900-01-01'
     ? { name: f.name.trim(), birth: f.birth } : null
-  const arts = useMemo(() => [...new Set(slots.map((x) => x.discipline).filter((d): d is string => Boolean(d)))], [slots])
+  // The school's documents for the trial class (and the minors' ones); it may ask nothing.
+  const docs = useQuery({ queryKey: publicDocsKey(s.slug), queryFn: () => publicConsentDocuments(s.slug) })
+  const documents = docs.data ?? []
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<Slot | null>(null)
@@ -48,11 +51,12 @@ export function TrialBooking({ s }: { s: Landing }) {
     if (!participant) return setError('Indica la fecha de nacimiento de quien toma la clase.')
     if (f.phone.replace(/\D/g, '').length < 8) return setError('Escribe un teléfono válido para confirmarte la clase.')
     if (f.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return setError('El correo no parece válido.')
-    if (!consent) return setError('Falta firmar el consentimiento informado.')
+    if (docs.isLoading) return setError('Cargando el consentimiento informado. Intenta de nuevo en un segundo.')
+    if (!consent && consentNeeded(documents, 'prueba', participant)) return setError('Falta firmar el consentimiento informado.')
     setBusy(true)
     const { error: err } = await supabase.rpc('book_trial', {
       p_slug: s.slug, p_schedule_id: pick.schedule_id, p_date: pick.date, p_name: f.name.trim(), p_phone: f.phone.trim(),
-      p_email: f.email.trim() || undefined, p_notes: f.notes.trim() || undefined, p_consent: consent,
+      p_email: f.email.trim() || undefined, p_notes: f.notes.trim() || undefined, p_consent: consent ?? { participant_birth: participant.birth },
     })
     setBusy(false)
     if (err) { setError(errorText(err.message)); setPick(null); await qc.invalidateQueries({ queryKey: ['landing', s.slug] }); return }
@@ -108,7 +112,7 @@ export function TrialBooking({ s }: { s: Landing }) {
           <ConsentField
             isolate
             school={{ name: s.name, logo_url: s.logo_url, address: s.address, city: s.city }}
-            kind="prueba" participant={participant} arts={arts} value={consent} onChange={setConsent}
+            kind="prueba" participant={participant} documents={documents} value={consent} onChange={setConsent}
             missing="Escribe el nombre y la fecha de nacimiento de quien toma la clase para firmarlo."
           />
           {error && <p className="alert" role="alert">{error}</p>}

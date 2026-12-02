@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSchool } from '../lib/school'
-import { artsKey, listArts } from '../modules/artes/api'
-import type { ConsentSchool } from './consentModel'
+import { docsKey, listConsentDocuments } from './api'
+import type { ConsentDocument, ConsentSchool } from './consentModel'
 
-/** Inside the app: the active school as it goes on the consent sheet (logo, name, address) and its arts. */
-export function useConsentSchool(): { school: ConsentSchool | null; arts: string[] } {
+/** Inside the app: the active school as it goes on the consent sheets (logo, name, address) and its documents. */
+export function useConsentSchool(): { school: ConsentSchool | null; documents: ConsentDocument[]; loading: boolean } {
   const { activeSchool } = useSchool()
-  const arts = useQuery({ queryKey: artsKey(activeSchool?.id), queryFn: () => listArts(activeSchool!.id), enabled: Boolean(activeSchool) })
-  if (!activeSchool) return { school: null, arts: [] }
+  const docs = useQuery({ queryKey: docsKey(activeSchool?.id), queryFn: () => listConsentDocuments(activeSchool!.id), enabled: Boolean(activeSchool) })
+  if (!activeSchool) return { school: null, documents: [], loading: false }
   return {
     school: { name: activeSchool.name, logo_url: activeSchool.logo_url, address: activeSchool.address, city: activeSchool.city },
-    arts: (arts.data ?? []).filter((a) => a.active).map((a) => a.name),
+    documents: (docs.data ?? []).filter((d) => d.active !== false),
+    loading: docs.isLoading,
   }
 }

@@ -7,7 +7,7 @@ vi.mock('../../lib/supabase', () => ({ supabase: { rpc } }))
 // The signing pop-up is covered in src/legal/consent.test.tsx: here it signs at once.
 vi.mock('../../legal/ConsentField', () => ({
   ConsentField: ({ participant, value, onChange }: { participant: unknown; value: unknown; onChange: (v: unknown) => void }) => (
-    <button type="button" disabled={!participant} onClick={() => onChange({ version: 'v', accepted: true, signer_relation: 'titular', participant_birth: '1990-05-01' })}>
+    <button type="button" disabled={!participant} onClick={() => onChange({ signer_relation: 'titular', documents: [{ id: 'd1', version: 1, accepted: true }], participant_birth: '1990-05-01' })}>
       {value ? 'consentimiento firmado' : 'firmar consentimiento'}
     </button>
   ),
@@ -27,17 +27,23 @@ function mount() {
 }
 
 describe('TrialBooking with informed consent', () => {
-  beforeEach(() => { rpc.mockReset(); rpc.mockResolvedValue({ data: 'id', error: null }) })
+  beforeEach(() => {
+    rpc.mockReset()
+    rpc.mockImplementation(async (fn: string) => fn === 'school_consent_documents'
+      ? { data: [{ id: 'd1', title: 'Exoneración', body: 'Libero a la escuela de responsabilidad.', audiences: ['prueba'], required: true, version: 1, position: 1 }], error: null }
+      : { data: 'id', error: null })
+  })
 
   it('asks for the birth date and the signed consent before booking, and sends it', async () => {
     mount()
+    await act(async () => {})
     fireEvent.click(screen.getByRole('radio', { name: /BJJ/ }))
     fireEvent.change(screen.getByLabelText('Nombre de quien toma la clase'), { target: { value: 'Pedro Pérez' } })
     fireEvent.change(screen.getByLabelText('Teléfono'), { target: { value: '+56 9 1111 1111' } })
     expect((screen.getByRole('button', { name: 'firmar consentimiento' }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: '1990-05-01' } })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Agendar BJJ/ })) })
-    expect(rpc).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalledWith('book_trial', expect.anything())
     expect(screen.getByRole('alert').textContent).toMatch(/consentimiento/i)
     fireEvent.click(screen.getByRole('button', { name: 'firmar consentimiento' }))
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Agendar BJJ/ })) })

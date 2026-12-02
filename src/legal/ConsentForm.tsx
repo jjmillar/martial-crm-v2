@@ -5,15 +5,16 @@ import { formatRut, normalizeRut } from '../lib/rut'
 import { ConsentSheet } from './ConsentSheet'
 import { SignaturePad } from './SignaturePad'
 import {
-  CONSENT_VERSION, GUARDIAN_RELATIONS, isMinor,
-  type ConsentInput, type ConsentKind, type ConsentParticipant, type ConsentSchool, type Relation,
+  GUARDIAN_RELATIONS, docsFor, isMinor,
+  type ConsentDocument, type ConsentInput, type ConsentKind, type ConsentParticipant, type ConsentSchool, type Relation,
 } from './consentModel'
 
 type Props = {
   school: ConsentSchool
   kind: ConsentKind
   participant: ConsentParticipant
-  arts?: string[]
+  /** All the school's documents: the form keeps the ones for this case. */
+  documents: ConsentDocument[]
   /** Keeps what was typed if the pop-up is opened again. */
   initial?: ConsentInput | null
   onSigned: (v: ConsentInput) => void
@@ -22,10 +23,11 @@ type Props = {
 
 const SHORT: Record<Relation, string> = { titular: 'Titular', madre: 'Madre', padre: 'Padre', representante: 'Representante legal' }
 
-// Read and sign the informed consent, inside a pop-up of the form that needs it (trial class, sign-up, child).
-// Nothing is sent from here: the parent form submits the consent together with its own data.
-export function ConsentForm({ school, kind, participant, arts, initial, onSigned, onCancel }: Props) {
+// Read and sign the school's informed consents, inside a pop-up of the form that needs them (trial class, sign-up,
+// child, portal). Nothing is sent from here: the parent form submits the signature together with its own data.
+export function ConsentForm({ school, kind, participant, documents, initial, onSigned, onCancel }: Props) {
   const minor = isMinor(participant.birth)
+  const docs = docsFor(documents, kind, minor)
   const [relation, setRelation] = useState<Relation | null>(initial?.signer_relation ?? (minor ? null : 'titular'))
   const [f, setF] = useState({
     name: initial?.signer_name ?? (minor ? '' : participant.name),
@@ -34,8 +36,7 @@ export function ConsentForm({ school, kind, participant, arts, initial, onSigned
     emPhone: initial?.emergency_phone ?? '',
     health: initial?.health_notes ?? '',
   })
-  const [imageOk, setImageOk] = useState(initial?.image_ok ?? false)
-  const [accepted, setAccepted] = useState(false)
+  const [accepted, setAccepted] = useState<Record<string, boolean>>(() => Object.fromEntries((initial?.documents ?? []).map((d) => [d.id, d.accepted])))
   const [signature, setSignature] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const set = (k: keyof typeof f, v: string) => { setF((x) => ({ ...x, [k]: v })); setError(null) }
@@ -49,12 +50,14 @@ export function ConsentForm({ school, kind, participant, arts, initial, onSigned
     if (minor && participant.rut && rut === normalizeRut(participant.rut)) return setError('Debe firmar un adulto responsable: el RUT de quien firma no puede ser el RUT del menor.')
     if (f.emName.trim().length < 2) return setError('Indica un contacto de emergencia.')
     if (f.emPhone.replace(/\D/g, '').length < 8) return setError('Escribe un teléfono de emergencia válido.')
-    if (!accepted) return setError('Para firmar debes aceptar el consentimiento informado.')
+    const missing = docs.filter((d) => d.required && !accepted[d.id])
+    if (missing.length) return setError(`Para firmar debes aceptar: ${missing.map((d) => d.title).join(', ')}.`)
     if (!signature) return setError('Dibuja o escribe tu firma.')
     onSigned({
-      version: CONSENT_VERSION, accepted: true, signer_name: f.name.trim(), signer_rut: rut, signer_relation: relation!,
-      emergency_name: f.emName.trim(), emergency_phone: f.emPhone.trim(), health_notes: f.health.trim() || null,
-      image_ok: imageOk, signature, ...(kind === 'prueba' ? { participant_birth: participant.birth } : {}),
+      signer_name: f.name.trim(), signer_rut: rut, signer_relation: relation!,
+      emergency_name: f.emName.trim(), emergency_phone: f.emPhone.trim(), health_notes: f.health.trim() || null, signature,
+      documents: docs.map((d) => ({ id: d.id, version: d.version, accepted: Boolean(accepted[d.id]) })),
+      ...(kind === 'prueba' ? { participant_birth: participant.birth } : {}),
     })
   }
 
@@ -67,8 +70,8 @@ export function ConsentForm({ school, kind, participant, arts, initial, onSigned
       <p className="hint consent-form__lead">
         {minor ? `${participant.name.split(' ')[0]} es menor de edad: firma su madre, padre o representante legal.` : 'Léelo con calma. Al final completas tus datos y firmas.'}
       </p>
-      <div className="consent-doc" tabIndex={0} aria-label="Texto del consentimiento">
-        <ConsentSheet school={school} kind={kind} minor={minor} arts={arts} participant={participant} />
+      <div className="consent-doc" tabIndex={0} aria-label="Texto de los consentimientos">
+        <ConsentSheet school={school} kind={kind} minor={minor} documents={docs} participant={participant} />
       </div>
 
       <h3 className="consent-form__h">Quién firma</h3>
@@ -93,8 +96,17 @@ export function ConsentForm({ school, kind, participant, arts, initial, onSigned
           <span className="hint">Es un dato sensible: solo lo ven los administradores de la escuela.</span>
         </div>
       </div>
-      <Toggle checked={imageOk} onChange={setImageOk} label="Autorizo publicar fotos y videos de las clases" hint="Opcional. No cambia en nada la participación y se puede revocar cuando quieras." />
-      <Toggle checked={accepted} onChange={(v) => { setAccepted(v); setError(null) }} label="Leí y acepto el consentimiento informado" hint={minor ? 'Declaro ser madre, padre o representante legal del menor y autorizo su participación.' : undefined} />
+      <div className="consent-form__accepts">
+        {docs.map((d) => (
+          <Toggle
+            key={d.id}
+            checked={Boolean(accepted[d.id])}
+            onChange={(v) => { setAccepted((x) => ({ ...x, [d.id]: v })); setError(null) }}
+            label={d.required ? `Leí y acepto: ${d.title}` : `Acepto: ${d.title}`}
+            hint={d.required ? undefined : 'Opcional. No cambia en nada la participación.'}
+          />
+        ))}
+      </div>
       <SignaturePad name={f.name} onChange={(s) => { setSignature(s); setError(null) }} />
       {error && <p className="alert" role="alert">{error}</p>}
       <div className="form-actions">

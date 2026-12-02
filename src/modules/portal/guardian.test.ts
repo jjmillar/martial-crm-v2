@@ -9,7 +9,7 @@ const child = { first_name: 'Tomás', middle_name: '', first_last_name: 'Soto', 
 describe('requestChild', () => {
   it('sends the guardian signed consent with the request', async () => {
     rpc.mockResolvedValue({ error: null })
-    const consent = { version: 'v', accepted: true as const, signer_name: 'María', signer_rut: '12345678-5', signer_relation: 'madre' as const, emergency_name: 'M', emergency_phone: '+56912345678', health_notes: null, image_ok: false, signature: 'data:image/png;base64,AA' }
+    const consent = { signer_name: 'María', signer_rut: '12345678-5', signer_relation: 'madre' as const, emergency_name: 'M', emergency_phone: '+56912345678', health_notes: null, signature: 'data:image/png;base64,AA', documents: [{ id: 'd1', version: 1, accepted: true }] }
     await requestChild('s', child, consent)
     expect(rpc).toHaveBeenCalledWith('request_child', expect.objectContaining({ p_rut: '44444444-4', p_consent: consent }))
   })

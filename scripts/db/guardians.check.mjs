@@ -13,9 +13,9 @@ const cls = (await as(db, OWNER, `insert into public.classes (school_id, name, c
 await db.query(`insert into public.class_schedules (school_id, class_id, weekday, start_time, end_time) select $2, $1, d, '00:00', '23:59' from generate_series(1,7) d`, [cls, sc])
 
 // A minor needs the guardian's signed consent (consents.check.mjs covers its rules).
-const V = (await db.query('select public.current_consent_version() v')).rows[0].v
-const CONSENT = JSON.stringify({ version: V, accepted: true, signer_name: 'María Soto', signer_rut: '12345678-5', signer_relation: 'madre',
-  emergency_name: 'María Soto', emergency_phone: '+56 9 1234 5678', image_ok: false, signature: 'data:image/png;base64,iVBORw0KGgo=' })
+const kidDocs = (await db.query("select id, version, required from public.consent_documents where school_id=$1 and active and audiences && array['alumno','menor']::public.consent_audience[]", [sc])).rows
+const CONSENT = JSON.stringify({ signer_name: 'María Soto', signer_rut: '12345678-5', signer_relation: 'madre',
+  emergency_name: 'María Soto', emergency_phone: '+56 9 1234 5678', signature: 'data:image/png;base64,iVBORw0KGgo=', documents: kidDocs.map((d) => ({ id: d.id, version: d.version, accepted: d.required })) })
 const req = (user, rut = '22222222-2') => tryAs(db, user, `select public.request_child($1,'Tomás',null,'Soto','Pérez',$2,'tomas@mail.cl','2015-03-01','Calle 1 123',$3::jsonb) id`, [sc, rut, CONSENT])
 check('a non-student cannot ask for a child', !(await req(KID)).ok)
 const r1 = await req(MOM)

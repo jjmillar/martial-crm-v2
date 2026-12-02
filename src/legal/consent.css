@@ -346,3 +346,103 @@
     width: 100%;
   }
 }
+
+/* A document inside the sheet */
+.consent-sheet__doc + .consent-sheet__doc {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.consent-sheet__doc h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 18px 0 6px;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.consent-sheet__opt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.consent-sheet__state {
+  font-size: 0.75rem;
+}
+.consent-form__accepts {
+  display: grid;
+  gap: 10px;
+}
+
+/* Ajustes → Consentimientos informados */
+.consent-docs {
+  display: grid;
+  gap: 12px;
+}
+.consent-docs__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.consent-docs__head .hint {
+  max-width: 64ch;
+  margin: 0;
+}
+.consent-docs__row {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.consent-docs__row.is-off strong {
+  color: var(--muted);
+}
+.consent-docs__row > svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+}
+.consent-docs__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.consent-editor {
+  display: grid;
+  gap: 14px;
+}
+.consent-editor__body {
+  min-height: 220px;
+  line-height: 1.5;
+}
+.consent-editor__who {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.consent-editor__who legend {
+  margin-bottom: 8px;
+}
+.consent-editor__preview {
+  justify-self: start;
+}
+.consent-editor__del {
+  margin-left: auto;
+}
+.consent-editor__confirm .hint {
+  margin: 0 0 10px;
+}
+@media (max-width: 520px) {
+  .consent-docs__head .btn {
+    width: 100%;
+  }
+  .consent-editor__del {
+    margin-left: 0;
+  }
+}

@@ -8,7 +8,7 @@ import { Icon } from '../../ui/Icon'
 import { Avatar } from '../../ui/Avatar'
 import { Modal } from '../../ui/Modal'
 import { ConsentField } from '../../legal/ConsentField'
-import { isMinor, type ConsentInput } from '../../legal/consentModel'
+import { consentNeeded, isMinor, type ConsentInput } from '../../legal/consentModel'
 import { useConsentSchool } from '../../legal/useConsentSchool'
 import {
   cancelChildRequest, childRequestsKey, createClaim, myChildRequests, myWards, requestChild, wardsKey,
@@ -143,7 +143,7 @@ function ChildForm({ schoolId, onCancel, onSent }: { schoolId: string; onCancel:
   const [err, setErr] = useState<string | null>(null)
   const set = (k: keyof ChildInput, v: string) => { setF((x) => ({ ...x, [k]: v })); setErr(null) }
   const age = yearsSince(f.birth_date || null)
-  const { school, arts } = useConsentSchool()
+  const { school, documents } = useConsentSchool()
   const [consent, setConsent] = useState<ConsentInput | null>(null)
   const rutOk = normalizeRut(f.rut)
   // A minor child: the guardian signs the informed consent now. An adult child signs it later from their own account.
@@ -162,7 +162,7 @@ function ChildForm({ schoolId, onCancel, onSent }: { schoolId: string; onCancel:
     if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return setErr('Correo inválido.')
     if (!f.birth_date || f.birth_date > todayIso() || f.birth_date < '1900-01-01') return setErr('Indica su fecha de nacimiento.')
     if (!f.address.trim()) return setErr('Escribe su dirección.')
-    if (minor && !consent) return setErr('Falta firmar el consentimiento informado.')
+    if (minor && !consent && consentNeeded(documents, 'alumno', participant)) return setErr('Falta firmar el consentimiento informado.')
     send.mutate({ ...f, rut })
   }
 
@@ -188,7 +188,7 @@ function ChildForm({ schoolId, onCancel, onSent }: { schoolId: string; onCancel:
       </div>
       {school && (minor ? (
         <ConsentField
-          isolate school={school} arts={arts} kind="alumno" participant={participant} value={consent} onChange={(v) => { setConsent(v); setErr(null) }}
+          isolate school={school} documents={documents} kind="alumno" participant={participant} value={consent} onChange={(v) => { setConsent(v); setErr(null) }}
           missing="Completa su nombre, apellidos, RUT y fecha de nacimiento para firmarlo."
         />
       ) : (
