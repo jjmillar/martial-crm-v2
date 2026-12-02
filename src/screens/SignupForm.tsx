@@ -7,12 +7,17 @@ import { Icon } from '../ui/Icon'
 import { todayIso, yearsSince } from '../lib/dates'
 import { TermsConsent } from '../legal/TermsConsent'
 import { TERMS_VERSION } from '../legal/legal'
+import { useQuery } from '@tanstack/react-query'
+import { ConsentField } from '../legal/ConsentField'
+import { publicConsentDocuments, publicDocsKey } from '../legal/api'
+import { consentNeeded, type ConsentInput } from '../legal/consentModel'
 
 const ACTIVE_SCHOOL_KEY = 'mcrm.activeSchool'
 
 type Props = {
   kind: 'ceo' | 'alumno'
-  school?: { id: string; slug: string }
+  /** Student sign-up: the school (its logo and name go on the informed consent sheet). */
+  school?: { id: string; slug: string; name?: string; logo_url?: string | null; address?: string | null; city?: string | null }
   head: ReactNode
   loginTo: string
   /** School sign-up only: switch to "I have a code from my guardian". */
@@ -26,13 +31,20 @@ export function SignupForm({ kind, school, head, loginTo, onClaim }: Props) {
   const [f, setF] = useState({ first_name: '', middle_name: '', first_last_name: '', second_last_name: '', rut: '', email: '', phone: '', birth_date: '', address: '', password: '', password2: '' })
   const [show, setShow] = useState(false)
   const [terms, setTerms] = useState(false)
-  const [guardian, setGuardian] = useState(false)
+  const [consent, setConsent] = useState<ConsentInput | null>(null)
+  const docs = useQuery({ queryKey: publicDocsKey(school?.slug), queryFn: () => publicConsentDocuments(school!.slug), enabled: kind === 'alumno' && Boolean(school) })
+  const documents = docs.data ?? []
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const set = (k: keyof typeof f, v: string) => { setF((x) => ({ ...x, [k]: v })); setError(null) }
   const student = kind === 'alumno'
   const age = yearsSince(f.birth_date || null)
   const minor = student && age !== null && age >= 0 && age < 14
+  const rutOk = normalizeRut(f.rut)
+  // The informed consent is signed for the person creating the account (by a parent or legal representative if under 18).
+  const participant = student && f.first_name.trim() && f.first_last_name.trim() && f.second_last_name.trim() && rutOk && f.birth_date && f.birth_date <= todayIso() && f.birth_date >= '1900-01-01'
+    ? { name: [f.first_name, f.middle_name, f.first_last_name, f.second_last_name].map((x) => x.trim()).filter(Boolean).join(' '), rut: rutOk, birth: f.birth_date }
+    : null
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -47,12 +59,16 @@ export function SignupForm({ kind, school, head, loginTo, onClaim }: Props) {
     if (f.password.length < 8) return setError('La contraseña debe tener al menos 8 caracteres.')
     if (f.password !== f.password2) return setError('Las contraseñas no coinciden.')
     if (!terms) return setError('Para crear la cuenta debes aceptar los términos y la política de privacidad.')
-    if (minor && !guardian) return setError('Para menores de 14 años, su padre, madre o representante legal debe dar el consentimiento.')
+    if (student && docs.isLoading) return setError('Cargando el consentimiento informado. Intenta de nuevo en un segundo.')
+    if (student && !consent && consentNeeded(documents, 'alumno', participant)) return setError('Falta firmar el consentimiento informado.')
     setBusy(true)
     const { error: fnError } = await supabase.functions.invoke('account-signup', {
       body: { kind, school_slug: school?.slug, first_name: f.first_name, first_last_name: f.first_last_name, rut,
         ...(student ? { middle_name: f.middle_name, second_last_name: f.second_last_name, birth_date: f.birth_date, address: f.address } : {}), email: f.email, phone: f.phone, password: f.password,
-        accept_terms: true, terms_version: TERMS_VERSION, guardian_consent: minor && guardian },
+        accept_terms: true, terms_version: TERMS_VERSION,
+        // Under 14 the data-protection consent comes from the same parent or legal representative who signs the informed consent.
+        guardian_consent: minor && consent?.signer_relation !== undefined && consent.signer_relation !== 'titular',
+        ...(student ? { consent } : {}) },
     })
     if (fnError) {
       const ctx = (fnError as { context?: Response }).context
@@ -110,7 +126,15 @@ export function SignupForm({ kind, school, head, loginTo, onClaim }: Props) {
         </div>
       </div>
       <div className="field"><label htmlFor="r-pw2">Repite la contraseña</label><input id="r-pw2" className="input" type={show ? 'text' : 'password'} autoComplete="new-password" value={f.password2} onChange={(e) => set('password2', e.target.value)} /></div>
-      <TermsConsent accepted={terms} onAccepted={(v) => { setTerms(v); setError(null) }} minor={minor} guardian={guardian} onGuardian={(v) => { setGuardian(v); setError(null) }} />
+      {student && school && (
+        <ConsentField
+          isolate
+          school={{ name: school.name ?? '', logo_url: school.logo_url ?? null, address: school.address, city: school.city }}
+          kind="alumno" participant={participant} documents={documents} value={consent} onChange={(v) => { setConsent(v); setError(null) }}
+          missing="Completa tu nombre, apellidos, RUT y fecha de nacimiento para firmarlo."
+        />
+      )}
+      <TermsConsent accepted={terms} onAccepted={(v) => { setTerms(v); setError(null) }} />
       {error && <p className="alert" role="alert">{error}</p>}
       <button className="btn" type="submit" disabled={busy}>{busy ? 'Creando cuenta…' : 'Crear cuenta'}</button>
       <p className="hint">¿Ya tienes cuenta? <Link to={loginTo}>Inicia sesión</Link></p>

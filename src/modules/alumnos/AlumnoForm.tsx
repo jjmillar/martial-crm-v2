@@ -12,6 +12,7 @@ import { avatarFolder, savePhoto } from '../../lib/avatars'
 import { createStudent, deleteStudent, getStudent, studentsKey, updateStudent } from './api'
 import { emptyForm, formFromStudent, parseStudent, type StudentForm } from './schema'
 import { Family } from './Family'
+import { StudentConsent } from '../../legal/ConsentViews'
 import { StudentEnrollments } from './StudentEnrollments'
 import { StudentPayments } from './StudentPayments'
 import { StudentLinks } from '../vinculos/Vinculos'
@@ -155,6 +156,8 @@ function AlumnoForm({ student, studentArts = [] }: { student?: Student; studentA
           {student && <Family studentId={student.id} userId={student.user_id ?? null} schoolId={student.school_id} />}
         </div>
       </header>
+
+      {student && (role === 'admin' || role === 'ceo') && <StudentConsent student={student} />}
 
       <section className="card form-section">
         <h2>Identidad</h2>

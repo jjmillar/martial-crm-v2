@@ -29,6 +29,7 @@ async function recordTerms(admin: SupabaseClient, userId: string, context: strin
   if (error) console.error('Terms acceptance error:', error)
   return !error
 }
+const CONSENT_ERROR = 'Falta firmar el consentimiento informado, o hay que firmarlo de nuevo con los datos correctos.'
 const str = (v: unknown, max = 120) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
 serveWithCors(async (req: Request) => {
@@ -68,6 +69,9 @@ serveWithCors(async (req: Request) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth < '1900-01-01' || birth > today) return json({ error: 'Fecha de nacimiento inválida.' }, 400)
       if (!address) return json({ error: 'Escribe tu dirección.' }, 400)
       if (yearsOld(birth) < 14 && body.guardian_consent !== true) return json({ error: 'Para menores de 14 años, su padre, madre o representante legal debe dar el consentimiento.' }, 400)
+      // Informed consent (odd/tasks/consentimientos.md): signed in the form when the school asks for it; the
+      // database validates it (record_signup_consent) and refuses the sign-up if something required is missing.
+      if (body.consent != null && (typeof body.consent !== 'object' || Array.isArray(body.consent))) return json({ error: CONSENT_ERROR }, 400)
     }
     const guardianConsent = kind === 'alumno' && yearsOld(birth) < 14
 
@@ -109,7 +113,7 @@ serveWithCors(async (req: Request) => {
       return json({ error: 'No se pudo completar el registro.' }, 500)
     }
 
-    const { error: regError } = kind === 'ceo'
+    const { data: regData, error: regError } = kind === 'ceo'
       ? await admin.rpc('register_owner', { p_user_id: userId })
       : await admin.rpc('register_account_request', {
         p_school_id: schoolId!, p_user_id: userId, p_kind: 'alumno',
@@ -120,6 +124,14 @@ serveWithCors(async (req: Request) => {
       console.error('Register error:', regError)
       await admin.auth.admin.deleteUser(userId) // don't leave an orphan account
       return json({ error: 'No se pudo completar el registro.' }, 500)
+    }
+    if (kind === 'alumno') {
+      const { error: consentError } = await admin.rpc('record_signup_consent', { p_request: regData as string, p_consent: body.consent ?? null })
+      if (consentError) {
+        console.error('Consent error:', consentError.message)
+        await admin.auth.admin.deleteUser(userId) // the request goes with the account (on delete cascade)
+        return json({ error: CONSENT_ERROR }, 400)
+      }
     }
     if (phone) await admin.from('profiles').update({ phone }).eq('id', userId)
     return json({ ok: true, kind })

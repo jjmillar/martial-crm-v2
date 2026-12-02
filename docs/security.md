@@ -162,3 +162,10 @@ aunque la funcionalidad esté lista.
 ## Lista de precios pública (2026-11-27, migration 20261127000006)
 - `public_plans()`: security definer, ejecutable por `anon`. Devuelve solo planes activos de pago y solo columnas de una lista de precios (sin clientes ni conteos). La tabla `platform_plans` sigue cerrada para `anon`.
 - `security.check.mjs` mantiene la lista blanca de RPC anónimas: book_trial, public_plans, school_landing, student_public_profile.
+
+## Informed consents (2026-12-02)
+- Each school edits its own documents (`consent_documents`: admins write, the school's team and students read, the landing reads active ones through `school_consent_documents(slug)`). Audiences: `prueba` (trial class), `alumno` (any student account), `menor` (also when the participant is under 18). New schools get four defaults (risk assumption + liability release, health declaration, guardian authorization, optional image release). Raising `version` (only by one) asks everyone to sign again.
+- Signatures are append-only evidence: `consent_signatures` (signer name/RUT/relation, emergency contact, optional health notes, drawn signature PNG ≤ 300 KB, `signed_at`, IP via `request_ip()`, user agent — simple electronic signature, Ley 19.799) + `consent_items` (a snapshot of each document's title/body/version and whether it was accepted). Written only through `record_consent()` (internal, no grants) from `book_trial`, `record_signup_consent` (service role only), `request_child` and `sign_student_consent`; no client insert, update or delete.
+- The database checks that every document sent is an active one of that school for that case at its current version, that every required one is accepted, and the age rule: under 18 the signer must be the mother, father or legal representative; an adult signs as titular (`consent_signatures_signer_matches_age`).
+- Health notes are sensitive data (Ley 21.719): RLS lets only the school's admins/owner, the signer and the student (or guardian) read signatures; teachers (`user` role) do not.
+- Abuse limits: trial bookings keep their IP rate limit; `sign_student_consent` allows 10 signatures per hour per account.

@@ -1,3 +1,4 @@
+import type { ConsentInput } from '../../legal/consentModel'
 import { supabase } from '../../lib/supabase'
 
 // Apoderados: a student account asks for its children (the school approves them), sees and acts for them, and
@@ -39,15 +40,18 @@ export async function myWards(ids: string[]): Promise<Ward[]> {
 }
 
 export type ChildInput = { first_name: string; middle_name: string; first_last_name: string; second_last_name: string; rut: string; email: string; birth_date: string; address: string }
-export async function requestChild(schoolId: string, v: ChildInput) {
+/** A minor child needs the guardian's signed informed consent (the database refuses the request without it). */
+export async function requestChild(schoolId: string, v: ChildInput, consent: ConsentInput | null = null) {
   const { error } = await supabase.rpc('request_child', {
     p_school_id: schoolId, p_first_name: v.first_name, p_middle_name: v.middle_name, p_first_last_name: v.first_last_name,
     p_second_last_name: v.second_last_name, p_rut: v.rut, p_email: v.email, p_birth_date: v.birth_date, p_address: v.address,
+    ...(consent ? { p_consent: consent } : {}),
   })
   if (error) {
     if (error.message.includes('already a student')) throw new Error('Ya hay un alumno con ese RUT en la escuela. Si es tu hijo, pide a la escuela que lo vincule contigo.')
     if (error.message.includes('already requested')) throw new Error('Ya hay una solicitud pendiente con ese RUT.')
     if (error.message.includes('too many')) throw new Error('Tienes 5 solicitudes esperando aprobación. Espera a que la escuela las revise.')
+    if (/consent|guardian|signer/.test(error.message)) throw new Error('Revisa el consentimiento informado: vuelve a firmarlo con los datos correctos.')
     if (error.message.includes('rut_valid')) throw new Error('RUT inválido. Ej: 12.345.678-5')
     throw new Error('No se pudo enviar la solicitud. Revisa los datos e intenta de nuevo.')
   }

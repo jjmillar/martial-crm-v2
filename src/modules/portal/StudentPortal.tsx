@@ -5,6 +5,7 @@ import { usePersisted } from '../../lib/persist'
 import { Avatar } from '../../ui/Avatar'
 import { mergeProgress } from './multi'
 import { useAuth } from '../../lib/auth'
+import { PendingConsent } from '../../legal/ConsentViews'
 import { useSchool } from '../../lib/school'
 import { supabase } from '../../lib/supabase'
 import { addDays, formatDate, longDate, todayIso } from '../../lib/dates'
@@ -218,6 +219,7 @@ function SchoolHome({ setAll }: { setAll: (v: boolean) => void }) {
         </div>
       </header>
 
+      <PendingConsent studentId={studentId ?? null} child={Boolean(child)} />
 
       <section className="tile level-card rise" style={{ animationDelay: '40ms' }} aria-label="Tu nivel">
         <div className="lvl">

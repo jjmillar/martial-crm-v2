@@ -7,6 +7,9 @@ import { formatRut, normalizeRut } from '../../lib/rut'
 import { Icon } from '../../ui/Icon'
 import { Avatar } from '../../ui/Avatar'
 import { Modal } from '../../ui/Modal'
+import { ConsentField } from '../../legal/ConsentField'
+import { consentNeeded, isMinor, type ConsentInput } from '../../legal/consentModel'
+import { useConsentSchool } from '../../legal/useConsentSchool'
 import {
   cancelChildRequest, childRequestsKey, createClaim, myChildRequests, myWards, requestChild, wardsKey,
   type Claim, type ChildInput, type Ward,
@@ -140,7 +143,15 @@ function ChildForm({ schoolId, onCancel, onSent }: { schoolId: string; onCancel:
   const [err, setErr] = useState<string | null>(null)
   const set = (k: keyof ChildInput, v: string) => { setF((x) => ({ ...x, [k]: v })); setErr(null) }
   const age = yearsSince(f.birth_date || null)
-  const send = useMutation({ mutationFn: (v: ChildInput) => requestChild(schoolId, v), onSuccess: () => onSent(f.first_name.trim()), onError: (e: Error) => setErr(e.message) })
+  const { school, documents } = useConsentSchool()
+  const [consent, setConsent] = useState<ConsentInput | null>(null)
+  const rutOk = normalizeRut(f.rut)
+  // A minor child: the guardian signs the informed consent now. An adult child signs it later from their own account.
+  const participant = f.first_name.trim() && f.first_last_name.trim() && f.second_last_name.trim() && rutOk && f.birth_date && f.birth_date <= todayIso() && f.birth_date >= '1900-01-01'
+    ? { name: [f.first_name, f.middle_name, f.first_last_name, f.second_last_name].map((x) => x.trim()).filter(Boolean).join(' '), rut: rutOk, birth: f.birth_date }
+    : null
+  const minor = participant ? isMinor(participant.birth) : true
+  const send = useMutation({ mutationFn: (v: ChildInput) => requestChild(schoolId, v, minor ? consent : null), onSuccess: () => onSent(f.first_name.trim()), onError: (e: Error) => setErr(e.message) })
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -151,6 +162,7 @@ function ChildForm({ schoolId, onCancel, onSent }: { schoolId: string; onCancel:
     if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return setErr('Correo inválido.')
     if (!f.birth_date || f.birth_date > todayIso() || f.birth_date < '1900-01-01') return setErr('Indica su fecha de nacimiento.')
     if (!f.address.trim()) return setErr('Escribe su dirección.')
+    if (minor && !consent && consentNeeded(documents, 'alumno', participant)) return setErr('Falta firmar el consentimiento informado.')
     send.mutate({ ...f, rut })
   }
 
@@ -174,6 +186,14 @@ function ChildForm({ schoolId, onCancel, onSent }: { schoolId: string; onCancel:
         <div className="field"><label htmlFor="k-email">Correo *</label><input id="k-email" className="input" type="email" autoComplete="off" placeholder="Puede ser el tuyo" value={f.email} onChange={(e) => set('email', e.target.value)} /></div>
         <div className="field"><label htmlFor="k-address">Dirección *</label><input id="k-address" className="input" autoComplete="street-address" placeholder="Calle, número, comuna" value={f.address} onChange={(e) => set('address', e.target.value)} /></div>
       </div>
+      {school && (minor ? (
+        <ConsentField
+          isolate school={school} documents={documents} kind="alumno" participant={participant} value={consent} onChange={(v) => { setConsent(v); setErr(null) }}
+          missing="Completa su nombre, apellidos, RUT y fecha de nacimiento para firmarlo."
+        />
+      ) : (
+        <p className="hint">Es mayor de edad: firmará el consentimiento informado desde su propia cuenta.</p>
+      ))}
       {err && <p className="alert" role="alert">{err}</p>}
       <div className="form-actions">
         <button type="submit" className="btn" disabled={send.isPending}>{send.isPending ? 'Enviando…' : 'Enviar solicitud'}</button>

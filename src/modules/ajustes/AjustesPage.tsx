@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ConsentDocsSettings } from '../../legal/ConsentDocsSettings'
 import { useLocation, useNavigate } from '../../lib/nav'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../lib/auth'
@@ -70,6 +71,9 @@ function SchoolSections() {
       </Acc>
       <Acc id="agendamiento" icon="calendar" title="Agendamiento" hint="Clases de prueba gratis desde la landing">
         <Agendamiento key={`agenda-${school.id}`} school={school} />
+      </Acc>
+      <Acc id="consentimientos" icon="edit" title="Consentimientos informados" hint="Lo que firman los alumnos al agendar una clase de prueba y al crear su cuenta">
+        <ConsentDocsSettings key={`consents-${school.id}`} school={school} />
       </Acc>
       <Acc id="qr" icon="qr" title="Check-in con QR" hint="QR para pegar en la sala: el alumno lo escanea y queda su asistencia">
         <QrCheckIn key={`qr-${school.id}`} school={school} />
