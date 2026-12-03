@@ -163,6 +163,20 @@ export const TUTORIALS: Tutorial[] = [
   },
   // Students (and guardians)
   {
+    id: 'alumno-primeros-pasos',
+    title: 'Primeros pasos',
+    summary: 'Lo primero al entrar: tu firma, tu ficha, tu asistencia y tu plan.',
+    audience: 'alumno',
+    tour: true,
+    steps: [
+      'Si en **Inicio** aparece **Falta firmar el consentimiento informado**, toca **Leer y firmar**. Es lo primero que te pide tu escuela.',
+      'En **Ajustes → Mi ficha de alumno**, completa tu teléfono, tu fecha de nacimiento y tu contacto de emergencia.',
+      'Cuando vayas a clase, marca tu asistencia en **Inicio** o escanea el QR de la sala.',
+      'En **Pagos y planes**, elige tu plan y paga lo pendiente.',
+    ],
+    more: { text: 'ver tu día', menu: 'Inicio', to: '/app/inicio' },
+  },
+  {
     id: 'alumno-asistencia',
     title: 'Marcar asistencia',
     summary: 'Marca tus clases y suma XP.',
@@ -176,6 +190,34 @@ export const TUTORIALS: Tutorial[] = [
     more: { text: 'ver tu asistencia', menu: 'Asistencia', to: '/app/asistencia' },
   },
   {
+    id: 'alumno-qr',
+    title: 'Check-in con QR',
+    summary: 'Escanea el QR de la sala y queda marcada tu clase.',
+    audience: 'alumno',
+    steps: [
+      'Escanea con la cámara de tu celular el QR que tu escuela pegó en la sala.',
+      'Funciona con tu clase de hoy, desde 1 hora antes de que empiece hasta que termina.',
+      'Si el teléfono pregunta, permite usar tu ubicación: si estás en la escuela, queda confirmada al instante. Solo se guarda a qué distancia estabas, nunca dónde.',
+      'Si no se puede saber tu ubicación, queda **Por aprobar** y tu escuela la revisa.',
+      'Si en tu cuenta están también tus hijos, eliges a quién marcas.',
+    ],
+    more: { text: 'ver tu asistencia', menu: 'Asistencia', to: '/app/asistencia' },
+  },
+  {
+    id: 'alumno-nivel',
+    title: 'Nivel, skills y logros',
+    summary: 'Cómo subes de nivel y dónde ves tu progreso.',
+    audience: 'alumno',
+    steps: [
+      'Cada asistencia que tu escuela confirma suma XP. Tu nivel está arriba en **Inicio**.',
+      'Las skills de cada clase (por ejemplo Gi, NoGi o Guardia) también suben con cada clase confirmada.',
+      'Tus cinturones los registra tu escuela y aparecen en **Inicio → Mis cinturones**.',
+      'En **Logros** están tus hitos, graduaciones, torneos e insignias.',
+      'Con **Registrar torneo** agregas un resultado. Tu escuela lo revisa y, al aprobarlo, aparece en tus logros y en tu perfil público.',
+    ],
+    more: { text: 'ver tu progreso', menu: 'Inicio', to: '/app/inicio' },
+  },
+  {
     id: 'alumno-pagos',
     title: 'Pagar y contratar planes',
     summary: 'Elige tu plan y avísale a tu escuela cuando pagues.',
@@ -186,6 +228,20 @@ export const TUTORIALS: Tutorial[] = [
       'Después toca **Ya pagué**. Cuando tu escuela lo confirma, queda pagado (✓✓) y tu plan se activa.',
     ],
     more: { text: 'ver tus pagos', menu: 'Pagos y planes', to: '/app/pagos' },
+  },
+  {
+    id: 'alumno-consentimiento',
+    title: 'Consentimiento informado',
+    summary: 'Qué firmas, cómo se firma y cuándo te lo vuelven a pedir.',
+    audience: 'alumno',
+    steps: [
+      'Son los documentos que define tu escuela, por ejemplo la asunción de riesgos y la declaración de salud.',
+      'En **Inicio**, toca **Leer y firmar**. Si antes te pide completar la ficha, agrega tu fecha de nacimiento en **Ajustes → Mi ficha de alumno**.',
+      'Lee cada documento, acepta los obligatorios, deja tu RUT y un contacto de emergencia, y firma con el dedo o el mouse, o escribiendo tu nombre.',
+      'Si eres menor de edad, lo firma tu madre, padre o representante legal.',
+      'Si tu escuela cambia un documento, vuelve a aparecer en **Inicio** para que lo firmes de nuevo.',
+    ],
+    more: { text: 'firmar', menu: 'Inicio', to: '/app/inicio' },
   },
   {
     id: 'alumno-perfil',
@@ -212,6 +268,19 @@ export const TUTORIALS: Tutorial[] = [
     ],
     more: { text: 'ver a tus hijos', menu: 'Ajustes', to: '/app/ajustes#hijos' },
   },
+  {
+    id: 'alumno-cuenta',
+    title: 'Tu cuenta y seguridad',
+    summary: 'Contraseña, verificación en dos pasos, tema y cerrar sesión.',
+    audience: 'alumno',
+    steps: [
+      'En **Ajustes → Contraseña**, cambias la contraseña con que ingresas.',
+      'En **Ajustes → Verificación en dos pasos**, sumas un código de una app de tu celular además de tu contraseña.',
+      'El ícono de sol o luna cambia entre el modo claro y el oscuro. En el celular está dentro del menú.',
+      'Para salir, en el celular abre el menú y toca **Salir**. En el computador, usa el ícono junto a tu nombre.',
+    ],
+    more: { text: 'proteger tu cuenta', menu: 'Ajustes', to: '/app/ajustes#seguridad' },
+  },
 ]
 
 export const FAQS: Faq[] = [
@@ -226,6 +295,13 @@ export const FAQS: Faq[] = [
   { audience: 'alumno', q: '¿Por qué mi asistencia dice «Por aprobar»?', a: 'Tu escuela confirma cada asistencia que marcas. Cuando la confirma, suma XP a tu nivel y a tus skills.' },
   { audience: 'alumno', q: '¿Cómo pago mi plan?', a: 'En Pagos y planes: paga por transferencia o en efectivo y toca «Ya pagué». Cuando tu escuela lo confirma, queda pagado.' },
   { audience: 'alumno', q: '¿Qué ve la gente en mi perfil público?', a: 'Tu nombre (nombre y primer apellido), tu cinturón, tu nivel y tus skills, y solo si decides publicarlo. Nunca tu RUT, tu contacto ni tu dirección.' },
+  { audience: 'alumno', q: '¿Qué es el consentimiento informado y por qué lo firmo?', a: 'Son los documentos con que tu escuela te informa los riesgos de entrenar y registra tu salud y tu contacto de emergencia. Tu escuela lo necesita para que sigas entrenando.' },
+  { audience: 'alumno', q: '¿Quién ve mis datos de salud y de emergencia?', a: 'Tú, tu apoderado si eres menor de edad y el equipo de tu escuela, para cuidarte si pasa algo en clase. Nunca aparecen en tu perfil público.' },
+  { audience: 'alumno', q: 'Se me pasó marcar una clase, ¿puedo hacerlo después?', a: 'Sí, hasta 7 días después, desde Inicio o Asistencia. Queda por aprobar hasta que tu escuela la confirma.' },
+  { audience: 'alumno', q: '¿Cómo subo de cinturón?', a: 'Tu escuela registra tus graduaciones. Cuando lo hace, tu cinturón nuevo aparece en Inicio → Mis cinturones y en tus logros.' },
+  { audience: 'alumno', q: 'Entreno en más de una escuela, ¿cómo las veo?', a: 'En Inicio, toca el nombre de la escuela para cambiar de una a otra, o elige «Todas mis escuelas» para ver tu nivel en todas juntas.' },
+  { audience: 'alumno', q: '¿Por qué no veo planes en Pagos y planes?', a: 'Tu escuela todavía no publica planes. Cuando lo haga, aparecerán ahí para que elijas uno.' },
+  { audience: 'alumno', q: '¿Cómo vuelvo a ver el recorrido guiado?', a: 'Aquí mismo, en Tutoriales → Primeros pasos → «Ver el recorrido guiado».' },
   { audience: 'todos', q: '¿Olvidé mi contraseña, qué hago?', a: 'En la pantalla de ingreso toca «¿Olvidaste tu contraseña?» y te llega un enlace para crear una nueva. Si ya entraste, la cambias en Ajustes → Contraseña.' },
   { audience: 'todos', q: '¿Cómo protejo mi cuenta?', a: 'Activa la verificación en dos pasos en Ajustes: además de tu contraseña, te pedirá un código de una app en tu celular.' },
 ]

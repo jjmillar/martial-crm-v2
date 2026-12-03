@@ -101,6 +101,12 @@ The user's decision of 2026-11-24: "que no se vaya a otro menú esa opción. Rec
 - **Help**: `Ajustes → Ayuda` (`#ayuda`), for every role. The content lives in `src/modules/ayuda/content.ts`, filtered by audience and role. **Every text names real buttons and menus**: when a flow changes, update its tutorial (the test checks that the links go to real menus).
   - Tutorials open as a normal pop-up: numbered steps and «Para más información…».
   - The first one («Primeros pasos») replays the guided tour.
+- **Student tour** (2026-12-03, `StudentTour.tsx`, logic in `alumnoTour.ts`; odd/tasks/tutorial-alumno.md).
+  - It shows the student around: level, attendance, payments and plans, then their profile. Nothing has to be created; they move with «Siguiente» / «Atrás».
+  - It starts by itself only for student accounts created on or after `STUDENT_TOUR_SINCE`, and only once no consent is left to sign.
+  - State: `mcrm.tour-alumno:v1:<userId>`.
+  - Both tours draw with `TourFrame` (`spotlight.tsx`). A new tour reuses it instead of copying the spotlight.
+  - The student «Primeros pasos» in Ayuda replays it.
 
 ## Impeccable es obligatorio en toda UI (2026-11-27)
 - Todo cambio de interfaz usa la skill **impeccable** (`~/.claude/skills/impeccable`, guía de github.com/pbakaus/impeccable, sin su binario): leer `reference/craft-floor.md` antes de editar y revisar el render (celular/escritorio, claro/oscuro).

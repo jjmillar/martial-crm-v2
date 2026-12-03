@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Ayuda } from './Ayuda'
 import { readTour } from './tour'
+import { readStudentTour } from './alumnoTour'
 
 const school = { role: 'ceo' as 'ceo' | 'admin' | 'user' | 'alumno' }
 const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), forward: vi.fn() }
@@ -39,8 +40,17 @@ describe('Ayuda', () => {
     school.role = 'alumno'
     render(<Ayuda />)
     expect(screen.getByRole('button', { name: /Marcar asistencia/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Primeros pasos/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tu equipo/ })).toBeNull()
     expect(screen.queryByText(/Administrador y Usuario/)).toBeNull()
+  })
+
+  it("a student's first steps replay the student tour, not the school setup one", () => {
+    school.role = 'alumno'
+    render(<Ayuda />)
+    fireEvent.click(screen.getByRole('button', { name: /Primeros pasos/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Ver el recorrido guiado/ }))
+    expect(readStudentTour('u1')).toEqual({ status: 'active', step: 'intro' })
+    expect(readTour('u1')).toBeNull()
   })
 
   it('a tutorial opens as a normal pop-up with numbered steps and the way to its menu', () => {
