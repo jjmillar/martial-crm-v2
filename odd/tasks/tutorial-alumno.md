@@ -31,13 +31,13 @@ Branch: `tutorial-alumno` (one commit per task, PR + Netlify deploy preview; mer
 ## Tasks
 
 - [x] **T1 Student tour logic.** Steps, start condition (role, date, consent, saved state) and storage.
-  - Files: `src/modules/ayuda/studentTour.ts`, `src/modules/ayuda/studentTour.test.ts`.
-  - Test: `studentTour.test.ts`, written first and seen RED.
+  - Files: `src/modules/ayuda/alumnoTour.ts`, `src/modules/ayuda/alumnoTour.test.ts`.
+  - Test: `alumnoTour.test.ts`, written first and seen RED.
   - Risk: low.
-- [ ] **T2 Shared spotlight + StudentTour UI.**
+- [x] **T2 Shared spotlight + StudentTour UI.**
   - Move the spotlight/card positioning out of `GuidedTour` into `spotlight.ts` (its tests stay green).
   - Build `StudentTour` and mount it in `AppLayout`.
-  - Add `data-tour` anchors in `StudentPortal` (nivel, asistencia), `MisPagos` (planes) and `MiFicha`.
+  - Add `data-tour` anchors in `StudentPortal` (nivel, asistencia), the plans head on Pagos y planes and the Mi ficha accordion.
   - Test: `StudentTour.test.tsx` covers:
     - it starts for a new student;
     - it does not start with consent pending or for an old account;
@@ -59,4 +59,10 @@ Branch: `tutorial-alumno` (one commit per task, PR + Netlify deploy preview; mer
 - 2026-12-03 user: "quiero que agregues ahora un tutorial para el alumno cuando se cree su cuenta. y tambien en su menu de ajustes, al igual que en el crm agregar el faq, ayuda etc.."
 - Found: students already have Ajustes → Ayuda (4 tutorials, 5 FAQs, from odd/tasks/tutorial.md) but no first-run tour, and their help is thin. So S4 extends it rather than creating a new section.
 - Decision (Claude, a sensible default): the tour only starts by itself for accounts created from this release on, so current students are not interrupted. It waits until the consent is signed.
-- T1 completed: studentTour.test.ts RED (module missing) → GREEN 7/7.
+- T1 completed: alumnoTour.test.ts RED (module missing) → GREEN 7/7.
+- T2 completed.
+  - Spotlight and card moved to `spotlight.tsx` (`TourFrame`); GuidedTour uses it and its tests stay green.
+  - StudentTour.test.tsx RED (component missing) → GREEN 6/6.
+  - Found while building: on Windows `StudentTour.tsx` and `studentTour.ts` collide by case, so the logic file is now `alumnoTour.ts`.
+  - Visual QA (qa-st-tour.mjs, mocked new student): 4 viewports × every step, plus consent pending and old account, 34/34 PASS. The only console message is Next dev's eval/CSP notice.
+  - Fixed in QA: the payments step lit up the page title, and its card covered "Por pagar". It now lights up the plans section.

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   STUDENT_ORDER, STUDENT_TOUR_SINCE, moveStudent, readStudentTour, shouldAutoStartStudent, startStudentTour, studentTourKey, writeStudentTour,
-} from './studentTour'
+} from './alumnoTour'
 
 const fresh = { role: 'alumno' as const, loading: false, isStudent: true, createdAt: '2026-12-05T10:00:00Z', consentPending: false, saved: null }
 
