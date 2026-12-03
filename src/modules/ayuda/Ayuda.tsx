@@ -6,6 +6,7 @@ import { Icon } from '../../ui/Icon'
 import { Modal } from '../../ui/Modal'
 import { helpFor, richParts, type Tutorial } from './content'
 import { startTour } from './tour'
+import { startStudentTour } from './alumnoTour'
 
 const Rich = ({ text }: { text: string }) => <>{richParts(text).map((p, i) => (p.strong ? <b key={i}>{p.text}</b> : <span key={i}>{p.text}</span>))}</>
 
@@ -18,13 +19,15 @@ export function Ayuda() {
   // The tutorial stays mounted while its pop-up closes, so the content never vanishes mid-animation.
   const [shown, setShown] = useState<Tutorial | null>(null)
   const [open, setOpen] = useState(false)
-  const canTour = role === 'ceo' || role === 'admin'
+  // The team's tour sets up a school (ceo/admin); a student's shows them around their portal.
+  const canTour = role === 'ceo' || role === 'admin' || role === 'alumno'
 
   const show = (t: Tutorial) => { setShown(t); setOpen(true) }
   const replay = () => {
     if (!user) return
     setOpen(false)
-    startTour(user.id)
+    if (role === 'alumno') startStudentTour(user.id)
+    else startTour(user.id)
   }
 
   return (

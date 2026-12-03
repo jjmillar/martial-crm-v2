@@ -45,7 +45,7 @@ Branch: `tutorial-alumno` (one commit per task, PR + Netlify deploy preview; mer
     - "Saltar" stores `skipped`.
   - Risk: (6) visual, so screenshots are required.
   - UI: impeccable onboard
-- [ ] **T3 Student help content.** More tutorials and FAQs for `alumno`. "Primeros pasos" replays the student tour from Ayuda.
+- [x] **T3 Student help content.** More tutorials and FAQs for `alumno`. "Primeros pasos" replays the student tour from Ayuda.
   - Files: `content.ts`, `content.test.ts`, `Ayuda.tsx`, `Ayuda.test.tsx`.
   - Test: content and Ayuda tests (RED first for the new student entries and the replay).
   - Risk: (6) wrong copy, so check it against the code.
@@ -66,3 +66,8 @@ Branch: `tutorial-alumno` (one commit per task, PR + Netlify deploy preview; mer
   - Found while building: on Windows `StudentTour.tsx` and `studentTour.ts` collide by case, so the logic file is now `alumnoTour.ts`.
   - Visual QA (qa-st-tour.mjs, mocked new student): 4 viewports × every step, plus consent pending and old account, 34/34 PASS. The only console message is Next dev's eval/CSP notice.
   - Fixed in QA: the payments step lit up the page title, and its card covered "Por pagar". It now lights up the plans section.
+- T3 completed.
+  - content.test.ts and Ayuda.test.tsx: 2 new tests RED → GREEN; ayuda 45/45.
+  - Students now have 9 tutorials, the first being "Primeros pasos", which replays their tour. New ones: QR, nivel/skills/logros, consentimiento, cuenta y seguridad. Their FAQ went from 5 to 12 entries.
+  - Copy checked against the code: QR window and location text (QrCheckInPage), 7 days to mark (PAST_DAYS), «Registrar torneo» and its review note (Logros), the signature modes (SignaturePad), the theme toggle and «Salir» in the mobile menu.
+  - Visual QA (qa-st-ayuda.mjs): student × 4 viewports, 26/26 PASS, 0 console errors. The replay from Ayuda reaches the student tour, and «Empezar» goes to Inicio.
