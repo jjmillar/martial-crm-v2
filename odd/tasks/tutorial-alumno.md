@@ -50,7 +50,7 @@ Branch: `tutorial-alumno` (one commit per task, PR + Netlify deploy preview; mer
   - Test: content and Ayuda tests (RED first for the new student entries and the replay).
   - Risk: (6) wrong copy, so check it against the code.
   - UI: impeccable clarify
-- [ ] **T4 Close.** QA screenshots at 390/1440 px, light and dark, plus docs, PR, deploy preview, and a Telegram notice.
+- [x] **T4 Close.** QA screenshots at 390/1440 px, light and dark, plus docs, PR, deploy preview, and a Telegram notice.
   - Test: the full suite, lint, typecheck and build.
   - Risk: (5) deploy, so it goes to the preview only.
 
@@ -71,3 +71,4 @@ Branch: `tutorial-alumno` (one commit per task, PR + Netlify deploy preview; mer
   - Students now have 9 tutorials, the first being "Primeros pasos", which replays their tour. New ones: QR, nivel/skills/logros, consentimiento, cuenta y seguridad. Their FAQ went from 5 to 12 entries.
   - Copy checked against the code: QR window and location text (QrCheckInPage), 7 days to mark (PAST_DAYS), «Registrar torneo» and its review note (Logros), the signature modes (SignaturePad), the theme toggle and «Salir» in the mobile menu.
   - Visual QA (qa-st-ayuda.mjs): student × 4 viewports, 26/26 PASS, 0 console errors. The replay from Ayuda reaches the student tour, and «Empezar» goes to Inicio.
+- T4: suite 126/126, tsc clean, eslint 0 errors (the same 7 old warnings), next build OK. Docs updated: docs/ui-standards.md §7 and DESIGN.md. PR opened for the deploy preview; merging waits for the user.
