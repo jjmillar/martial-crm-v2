@@ -13,17 +13,21 @@ Branch: `nube` (one commit per task, PR + Netlify deploy preview; DB push and me
 
 ## Tasks
 
-- [ ] **T1 DB.** Migration `20261207000001_cloud.sql` (tables `cloud_folders`, `cloud_files`, `cloud_quotas`; RPCs register/rename/move/delete, folders, usage; `cloud_object_access()` for storage) + `20261207000002_cloud_storage.sql` (private bucket `nube`, 5 MB, mime allowlist, policies). Test first: `scripts/db/cloud.check.mjs` (stub `storage.objects`).
+- [x] **T1 DB.** Migration `20261207000001_cloud.sql` (tables `cloud_folders`, `cloud_files`, `cloud_quotas`; RPCs register/rename/move/delete, folders, usage; `cloud_object_access()` for storage) + `20261207000002_cloud_storage.sql` (private bucket `nube`, 5 MB, mime allowlist, policies). Test first: `scripts/db/cloud.check.mjs` (stub `storage.objects`).
   - Files: supabase/migrations/20261207000001_cloud.sql, supabase/migrations/20261207000002_cloud_storage.sql, scripts/db/cloud.check.mjs, scripts/db/security.check.mjs
   - Risk: high (new storage, security) → security check + advisors after push.
-- [ ] **T2 File rules + PDF.** `src/modules/nube/files.ts` (types allowlist, extension ↔ signature check, size, safe names) and `src/modules/nube/pdf.ts` (minimal PDF writer: Helvetica text + JPEG images, no new dependency) + `consentPdf.ts` (signature → PDF). Unit tests first.
+- [x] **T2 File rules + PDF.** `src/modules/nube/files.ts` (types allowlist, extension ↔ signature check, size, safe names) and `src/modules/nube/pdf.ts` (minimal PDF writer: Helvetica text + JPEG images, no new dependency) + `consentPdf.ts` (signature → PDF). Unit tests first.
   - Files: src/modules/nube/*.ts, *.test.ts
   - Risk: medium.
-- [ ] **T3 UI.** `src/modules/nube/Nube.tsx` + api + css, wired in AjustesPage. Mocked Playwright QA at 390/1440, light/dark.
+- [x] **T3 UI.** `src/modules/nube/Nube.tsx` + api + css, wired in AjustesPage. Mocked Playwright QA at 390/1440, light/dark.
   - UI: impeccable (craft-floor)
   - Files: src/modules/nube/*, src/modules/ajustes/AjustesPage.tsx
   - Risk: medium.
-- [ ] **T4 Docs.** docs/security.md section, regen types after push, release log.
+- [x] **T4 Docs.** docs/security.md section, regen types after push, release log.
 
 ## Log
 - 2026-12-07 card "Nube" (Trello MOjoCPyy), literal request: "Agreguemos el menu de ajustes de la escuela, una nube, donde sean visibles todos los documentos que se suban, y la posibilidad de subir documentos, que se suban en los diferentes foratos basicos, en no mas de 5mb. Que éstos se puedan editar a modo visible solamente como cambiarles el nombre y ordenarlos en carpetas, que sea una nube donde todos los documentos sean visibles, incluyendo los consentimients informados firmados que queden en formato pdf aqui em una carpeta por defecto innamobible para que el usuario no al borre. Además busca sobre esto y preofucpate de la seguridad y uso de la base de datos, ya que una nube debería tener cierto espacio para que no colapse por ahora. Despues cuando venda el crm, analizaremos ls espacios mas reales y aterrizados para ajustar precios."
+- T1: cloud.check.mjs written first, RED observed (cloud_files missing); then 63/63 PASS (one expectation fixed: the refused cross-school upload counts in school 2's usage). Full test:db green, security.check unchanged (no new anon RPC).
+- T2: files/pdf/consentPdf tests written first, RED observed (modules missing); then 18/18 GREEN. PDF checked with pypdf (strict) and rendered with PyMuPDF.
+- T3: UI + Nube.test.tsx written after the code (no RED; 6 tests). Mocked Playwright QA (scratchpad %TEMP%/mcrm-nube/qa-nube.mjs) 64/64 at 390/1440, light/dark: usage, fixed consents folder, consent PDF download (logo + signature embedded, checked rendered), rename/move, delete (RPC then storage), upload refusing wrong type and fake PNG, new folder, empty states. Fixed after the shots: "0 KB" for tiny files, "⋯" on consent rows.
+- T4: docs/security.md section. Pending the user's OK: db push (2 migrations), types regen, advisors, merge to main.
