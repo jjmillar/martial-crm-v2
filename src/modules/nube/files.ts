@@ -73,7 +73,7 @@ const nf0 = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 })
 export function formatBytes(n: number): string {
   const mb = n / (1024 * 1024)
   if (mb >= 1) return `${(mb >= 100 ? nf0 : nf1).format(mb)} MB`
-  return `${nf0.format(n / 1024)} KB`
+  return `${n > 0 ? Math.max(1, Math.round(n / 1024)) : 0} KB`
 }
 
 export function kindOf(mime: string): string {

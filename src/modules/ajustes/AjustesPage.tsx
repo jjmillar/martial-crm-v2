@@ -20,6 +20,7 @@ import { ArtesMarciales } from '../artes/ArtesMarciales'
 import { artsKey, listArts } from '../artes/api'
 import { QrCheckIn } from './QrCheckIn'
 import { Ayuda } from '../ayuda/Ayuda'
+import { Nube } from '../nube/Nube'
 
 const dateFmt = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -74,6 +75,9 @@ function SchoolSections() {
       </Acc>
       <Acc id="consentimientos" icon="edit" title="Consentimientos informados" hint="Lo que firman los alumnos al agendar una clase de prueba y al crear su cuenta">
         <ConsentDocsSettings key={`consents-${school.id}`} school={school} />
+      </Acc>
+      <Acc id="nube" icon="cloud" title="Nube" hint="Documentos de la escuela y los consentimientos firmados en PDF">
+        <Nube key={`nube-${school.id}`} school={school} />
       </Acc>
       <Acc id="qr" icon="qr" title="Check-in con QR" hint="QR para pegar en la sala: el alumno lo escanea y queda su asistencia">
         <QrCheckIn key={`qr-${school.id}`} school={school} />

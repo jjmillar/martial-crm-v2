@@ -715,6 +715,81 @@ export type Database = {
           },
         ];
       };
+      cloud_files: {
+        Row: {
+          created_at: string;
+          folder_id: string | null;
+          id: string;
+          mime: string;
+          name: string;
+          path: string;
+          school_id: string;
+          size_bytes: number;
+          updated_at: string;
+          uploaded_by: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          folder_id?: string | null;
+          id?: string;
+          mime: string;
+          name: string;
+          path: string;
+          school_id: string;
+          size_bytes: number;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          folder_id?: string | null;
+          id?: string;
+          mime?: string;
+          name?: string;
+          path?: string;
+          school_id?: string;
+          size_bytes?: number;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [];
+      };
+      cloud_folders: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          school_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          school_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          school_id?: string;
+        };
+        Relationships: [];
+      };
+      cloud_quotas: {
+        Row: {
+          quota_bytes: number;
+          school_id: string;
+        };
+        Insert: {
+          quota_bytes: number;
+          school_id: string;
+        };
+        Update: {
+          quota_bytes?: number;
+          school_id?: string;
+        };
+        Relationships: [];
+      };
       consent_documents: {
         Row: {
           active: boolean;
@@ -3384,6 +3459,34 @@ export type Database = {
       class_started: {
         Args: { p_class_id: string; p_date: string };
         Returns: boolean;
+      };
+      cloud_delete_file: {
+        Args: { p_id: string };
+        Returns: string;
+      };
+      cloud_delete_folder: {
+        Args: { p_id: string };
+        Returns: undefined;
+      };
+      cloud_object_access: {
+        Args: { p_mode: string; p_name: string };
+        Returns: boolean;
+      };
+      cloud_register_file: {
+        Args: { p_folder: string; p_name: string; p_path: string; p_school: string };
+        Returns: string;
+      };
+      cloud_save_folder: {
+        Args: { p_id: string; p_name: string; p_school: string };
+        Returns: string;
+      };
+      cloud_update_file: {
+        Args: { p_folder: string; p_id: string; p_name: string };
+        Returns: undefined;
+      };
+      cloud_usage: {
+        Args: { p_school: string };
+        Returns: Json;
       };
       contract_plan: {
         Args: { p_plan_id: string; p_student_id: string };

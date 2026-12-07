@@ -48,6 +48,7 @@ describe('checkFile (allowlist, signature, size)', () => {
 describe('helpers', () => {
   it('formats sizes in Spanish', () => {
     expect(formatBytes(0)).toBe('0 KB')
+    expect(formatBytes(15)).toBe('1 KB')
     expect(formatBytes(340 * 1024)).toBe('340 KB')
     expect(formatBytes(1.25 * 1024 * 1024)).toBe('1,3 MB')
     expect(formatBytes(200 * 1024 * 1024)).toBe('200 MB')
