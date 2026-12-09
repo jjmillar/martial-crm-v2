@@ -1,0 +1,290 @@
+/* Ajustes → Nube. One grouped list of folders (one card, folders divided by hairlines); each folder opens in place to
+   its files, indented under the folder name. Usage is a quiet track; the accent only fills what is used. */
+.nube {
+  display: grid;
+  gap: 14px;
+}
+
+.nube__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.nube__usage {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.nube__usage-text {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.nube__usage-text strong {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.nube__track {
+  height: 6px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.nube__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--dur) var(--ease-out);
+}
+.nube__track.is-high > span {
+  background: var(--warn);
+}
+.nube__track.is-full > span {
+  background: var(--danger);
+}
+.nube__warn {
+  margin: 0;
+}
+.nube__warn.is-high {
+  color: var(--warn);
+}
+.nube__warn.is-full {
+  color: var(--danger);
+}
+
+.nube__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nube__actions .btn {
+  gap: 8px;
+}
+.nube__formats {
+  margin: 0;
+  max-width: 70ch;
+}
+
+/* Folders */
+.nube__folders {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: clip;
+}
+.nube-folder + .nube-folder {
+  border-top: 1px solid var(--line);
+}
+.nube-folder__summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 12px 10px 16px;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.nube-folder__summary::-webkit-details-marker {
+  display: none;
+}
+.nube-folder__summary:hover {
+  background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
+}
+.nube-folder__summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.nube-folder__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.nube-folder.is-fixed .nube-folder__icon {
+  color: var(--accent-text);
+}
+.nube-folder__title {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.nube-folder__title strong {
+  overflow-wrap: anywhere;
+}
+.nube-folder__edit {
+  flex: none;
+  color: var(--muted);
+}
+.nube-folder__chev {
+  display: grid;
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--dur) var(--ease);
+}
+.nube-folder[open] .nube-folder__chev {
+  transform: rotate(180deg);
+}
+.nube-folder__empty {
+  margin: 0;
+  padding: 0 16px 16px 62px;
+}
+.nube-folder__list {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.nube-folder .show-more {
+  padding: 4px 16px 14px 62px;
+}
+
+/* File rows: indented under the folder name, hairlines only between files */
+.nube-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px 8px 62px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.nube-row:hover {
+  background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
+}
+.nube-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.nube-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--faint);
+}
+.nube-row__main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.nube-row__main strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nube-row__main .hint {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nube-row__more {
+  display: grid;
+  flex: none;
+  color: var(--muted);
+}
+
+/* Dialogs */
+.nube-dialog {
+  display: grid;
+  gap: 14px;
+}
+.nube-dialog__meta {
+  margin: -6px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.nube-dialog__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.nube-dialog__file svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.nube-dialog__open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nube-dialog__open .btn,
+.nube-dialog .form-actions .btn {
+  gap: 8px;
+}
+.nube-dialog__del {
+  margin-left: auto;
+}
+.nube-dialog__confirm .hint {
+  margin: 0 0 10px;
+}
+
+.nube-upload {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  max-height: 46vh;
+  overflow: auto;
+}
+.nube-upload__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.nube-upload__row + .nube-upload__row {
+  border-top: 1px solid var(--line);
+}
+.nube-upload__row.is-done .nube-row__icon {
+  color: var(--ok);
+}
+.nube-upload__row.is-error .nube-row__icon {
+  color: var(--danger);
+}
+.nube-upload__row .nube-row__main .nube-upload__error {
+  color: var(--danger);
+  font-size: 13px;
+  white-space: normal;
+}
+
+@media (max-width: 560px) {
+  .nube__usage {
+    max-width: none;
+  }
+  .nube__actions {
+    width: 100%;
+  }
+  .nube__actions .btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .nube-row {
+    padding-left: 16px;
+  }
+  .nube-folder__empty,
+  .nube-folder .show-more {
+    padding-left: 16px;
+  }
+  .nube-dialog__del {
+    margin-left: 0;
+  }
+}
