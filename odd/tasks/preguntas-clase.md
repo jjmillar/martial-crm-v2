@@ -18,9 +18,9 @@ Branch: `preguntas-clase` (one commit per task, PR + Netlify deploy preview; DB 
 - [x] **T2 Student.** `src/modules/preguntas/api.ts` (api + validation, unit tests first), `CheckInQuestions.tsx` (AnswerForm, AnswerDialog pop-up, AnswerLine); wired in TodayCheckIn, the history and the QR page (inline under the result).
   - UI: impeccable (craft-floor)
   - Files: src/modules/preguntas/*, src/modules/portal/StudentPortal.tsx, src/modules/portal/api.ts, src/modules/asistencia/QrCheckInPage.tsx, app/layout.tsx, src/lib/database.generated.ts (hand-added until the push regenerates it)
-- [ ] **T3 School + team.** Ajustes → "Preguntas de la clase" (`src/modules/ajustes/PreguntasClase.tsx`) and the "Respuestas" items in Tareas → Aprobaciones. Component tests first. Mocked Playwright QA at 390/1440, light/dark.
+- [x] **T3 School + team.** Ajustes → "Preguntas de la clase" (`src/modules/ajustes/PreguntasClase.tsx`) and the "Respuestas" items in Tareas → Aprobaciones. Component tests first. Mocked Playwright QA at 390/1440, light/dark.
   - UI: impeccable (craft-floor)
-  - Files: src/modules/ajustes/*, src/modules/tareas/Aprobaciones.tsx
+  - Files: src/modules/ajustes/PreguntasClase.tsx (+test), AjustesPage.tsx, src/modules/tareas/Aprobaciones.tsx, src/modules/tareas/api.ts (badge counts the answers)
 - [ ] **T4 Docs.** Ayuda (tutorial + FAQ), docs/security.md, regen types after push, release log.
 
 ## Log
@@ -28,3 +28,4 @@ Branch: `preguntas-clase` (one commit per task, PR + Netlify deploy preview; DB 
 - Decisions taken without asking (reported to the user): "CEO de la escuela" = the school's owner and admins (who already manage Ajustes); up to 3 questions; +10 XP once per class, not per question; any team member reviews (the request says "el profe"); answers can be sent up to 7 days after the class, the same window as marking.
 - T1: check_in_questions.check.mjs written first, RED observed (table missing). Two test-harness fixes (system inserts must clear the JWT claims; self check-ins stay pending until updated), then 56/56 PASS. Full `test:db` green (38 files, security.check included): no anon access, `student_xp` internal only.
 - T2: api.test.ts first, RED observed (module missing), then 6/6 GREEN. CheckInQuestions.test.tsx written right after the component (not RED-first): 6/6. Moved the module to `src/modules/preguntas/` (team and Ajustes use it too). Global CSS goes in app/layout.tsx (Next). Visual QA done together with T3.
+- T3: PreguntasClase.test.tsx first, RED observed (component missing), then 5/5 GREEN (one matcher loosened: jsdom spaces the switch's visible + screen-reader label). Mocked Playwright QA `qa-preguntas.mjs` (scratchpad): 52/52 at 1440 and 390, light and dark — Responder from a class, validation, send, auto pop-up after Marcar, "Ahora no", statuses in the history, QR inline form, Ajustes list/add/limit/confirm delete, Aprobaciones answers + approve message. Fixes found in QA: the "Responder" link lost its accent to `.link-btn` (specificity) and broke badly on phones (split into underlined text + a "+10 XP" that never wraps); the Ajustes intro capped at 72ch. Mock-only noise ignored: membership without id (key warning in CuentaSections), MFA factor without dates.

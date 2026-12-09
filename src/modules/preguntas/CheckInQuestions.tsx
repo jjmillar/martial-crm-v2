@@ -1,22 +1,15 @@
 import { useId, useState, type FormEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useSchool } from '../../lib/school'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { longDate } from '../../lib/dates'
 import { flash } from '../../ui/flashEvent'
 import { Icon } from '../../ui/Icon'
 import { Modal } from '../../ui/Modal'
 import {
-  ANSWER_MAX, XP_PER_ANSWERS, answerCheckIn, answerTag, answerableKey, answersError, myAnswerable, type Answerable, type AnswerStatus,
+  ANSWER_MAX, XP_PER_ANSWERS, answerCheckIn, answerTag, answerableKey, answersError, type Answerable, type AnswerStatus,
 } from './api'
 
 // The student's side of the check-in questions (odd/tasks/preguntas-clase.md S2): right after marking a class (pop-up in
 // the portal, inline on the QR page) or later from the class row, up to 7 days after it.
-
-/** Classes the signed-in student (or guardian) can still answer. Only asked in the student portal. */
-export function useAnswerable(enabled = true) {
-  const { role } = useSchool()
-  return useQuery({ queryKey: answerableKey, queryFn: myAnswerable, enabled: enabled && role === 'alumno', staleTime: 30_000 })
-}
 
 const SENT = `Respuestas enviadas. Cuando tu profesor las apruebe, sumas +${XP_PER_ANSWERS} XP.`
 
@@ -119,9 +112,11 @@ export function AnswerLine({ status, item, onAnswer }: { status: AnswerStatus | 
     return <span className={`answer-line answer-line--${t.tone}`}>{t.tone === 'ok' && <Icon name="check" size={13} />}{t.text}</span>
   }
   if (!item) return null
+  const what = item.questions.length === 1 ? 'la pregunta' : `${item.questions.length} preguntas`
   return (
-    <button type="button" className="link-btn answer-line answer-line--ask" onClick={() => onAnswer(item)}>
-      Responder {item.questions.length === 1 ? 'la pregunta' : `${item.questions.length} preguntas`} · +{XP_PER_ANSWERS} XP
+    <button type="button" className="link-btn answer-line answer-line--ask" aria-label={`Responder ${what} · +${XP_PER_ANSWERS} XP`} onClick={() => onAnswer(item)}>
+      <span className="answer-line__go">Responder {what}</span>
+      <span className="answer-line__xp">+{XP_PER_ANSWERS} XP</span>
     </button>
   )
 }

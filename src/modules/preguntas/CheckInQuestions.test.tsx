@@ -6,7 +6,6 @@ import type { Answerable } from './api'
 
 const rpc = vi.fn()
 vi.mock('../../lib/supabase', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) }, supabaseConfigured: true, configError: '' }))
-vi.mock('../../lib/school', () => ({ useSchool: () => ({ role: 'alumno' }) }))
 
 const item: Answerable = {
   attendance_id: 'a1', school_id: 's1', student_id: 'st1', student: 'Kiko Uno', class_id: 'c1', class: 'BJJ', date: '2026-12-09', confirmed: false,

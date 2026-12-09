@@ -71,10 +71,23 @@
   font-size: 13px;
   line-height: 1.4;
 }
-.answer-line--ask {
+.link-btn.answer-line--ask {
+  flex-wrap: wrap;
+  gap: 0 8px;
   min-height: 32px;
   color: var(--accent-text);
   font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+.answer-line__go {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.answer-line__xp {
+  color: var(--ok);
+  font-weight: 700;
+  white-space: nowrap;
 }
 .answer-line--wait {
   color: var(--warn);
@@ -190,4 +203,8 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+.qset > .hint {
+  max-width: 72ch;
+  margin: 0;
 }

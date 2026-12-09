@@ -20,7 +20,8 @@ import { classOpen, opensAt } from '../asistencia/api'
 import { classesKey, listClasses, type ClassFull } from '../clases/api'
 import { MisCinturones, MisLogros } from '../artes/Logros'
 import { SkillsBreakdown } from './SkillsBreakdown'
-import { AnswerDialog, AnswerLine, useAnswerable } from '../preguntas/CheckInQuestions'
+import { AnswerDialog, AnswerLine } from '../preguntas/CheckInQuestions'
+import { useAnswerable } from '../preguntas/useAnswerable'
 import { answerableKey, findAnswerable, myAnswerable, type Answerable } from '../preguntas/api'
 import {
   checkIn, myAttendance, myAttendanceKey, myEnrollments, myPendingPayments, progressKey, studentProgress, undoCheckIn,
