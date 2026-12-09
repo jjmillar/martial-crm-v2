@@ -169,3 +169,10 @@ aunque la funcionalidad esté lista.
 - The database checks that every document sent is an active one of that school for that case at its current version, that every required one is accepted, and the age rule: under 18 the signer must be the mother, father or legal representative; an adult signs as titular (`consent_signatures_signer_matches_age`).
 - Health notes are sensitive data (Ley 21.719): RLS lets only the school's admins/owner, the signer and the student (or guardian) read signatures; teachers (`user` role) do not.
 - Abuse limits: trial bookings keep their IP rate limit; `sign_student_consent` allows 10 signatures per hour per account.
+
+## Check-in questions (2026-12-09, migration 20261209000001)
+- `check_in_questions`: read by the school's team (`is_school_member`), written only by owner/admins (`has_school_role(admin)` on insert/update/delete); school fixed after insert; at most 3 active per school (trigger with an advisory lock). Students never read the table: they get the active questions only through `my_check_in_questions()`.
+- `check_in_answers`: no insert/update/delete for `authenticated` (revoked, and no RLS write policy). Read: the school's team, and the student or their guardian (`my_student_ids()`). One row per attendance (unique), deleted with it (a rejected attendance takes its answers along).
+- `answer_check_in(attendance, answers)`: the attendance must belong to one of the caller's students; up to 7 days after the class; every active question answered (2–500 chars, trimmed); the questions' text is copied into the row so later edits don't rewrite what was answered.
+- `review_check_in_answers(ids, approve)`: only the answers' school team; pending only; stamps who/when; rejections go to `audit_log` (`check_in_answers_rejected`).
+- XP: `student_xp()` (internal, no grant) = 10 × confirmed classes + 10 × approved answers on confirmed classes; used by `student_progress`, `student_public_profile` and the "Nivel N" milestones. Nothing new for `anon`.
