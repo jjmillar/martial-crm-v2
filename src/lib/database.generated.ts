@@ -375,6 +375,104 @@ export type Database = {
           },
         ];
       };
+      check_in_answers: {
+        Row: {
+          answers: NonNullable<Json>;
+          attendance_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          school_id: string;
+          status: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answers: NonNullable<Json>;
+          attendance_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          school_id: string;
+          status?: string;
+          student_id: string;
+        };
+        Update: {
+          answers?: NonNullable<Json>;
+          attendance_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          school_id?: string;
+          status?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "check_in_answers_attendance_id_fkey";
+            columns: ["attendance_id"];
+            isOneToOne: true;
+            referencedRelation: "attendance";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "check_in_answers_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "check_in_answers_student_id_school_id_fkey";
+            columns: ["student_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id", "school_id"];
+          },
+        ];
+      };
+      check_in_questions: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          position: number;
+          prompt: string;
+          school_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          prompt: string;
+          school_id: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          prompt?: string;
+          school_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "check_in_questions_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       child_requests: {
         Row: {
           address: string;
@@ -728,6 +826,7 @@ export type Database = {
           updated_at: string;
           uploaded_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           folder_id?: string | null;
@@ -752,7 +851,22 @@ export type Database = {
           updated_at?: string;
           uploaded_by?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "cloud_files_folder_id_fkey";
+            columns: ["folder_id"];
+            isOneToOne: false;
+            referencedRelation: "cloud_folders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cloud_files_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       cloud_folders: {
         Row: {
@@ -761,6 +875,7 @@ export type Database = {
           name: string;
           school_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -773,13 +888,22 @@ export type Database = {
           name?: string;
           school_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "cloud_folders_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       cloud_quotas: {
         Row: {
           quota_bytes: number;
           school_id: string;
         };
+        ComputedFields: never;
         Insert: {
           quota_bytes: number;
           school_id: string;
@@ -788,7 +912,15 @@ export type Database = {
           quota_bytes?: number;
           school_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "cloud_quotas_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: true;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       consent_documents: {
         Row: {
@@ -3337,6 +3469,10 @@ export type Database = {
         Args: { p_school_id: string; p_template_key: string };
         Returns: string;
       };
+      answer_check_in: {
+        Args: { p_answers: Json; p_attendance_id: string };
+        Returns: string;
+      };
       attach_payment_receipt: {
         Args: { p_path: string; p_payment_id: string };
         Returns: undefined;
@@ -3460,20 +3596,27 @@ export type Database = {
         Args: { p_class_id: string; p_date: string };
         Returns: boolean;
       };
-      cloud_delete_file: {
-        Args: { p_id: string };
+      cloud_clean_name: {
+        Args: { p_max: number; p_name: string };
         Returns: string;
       };
-      cloud_delete_folder: {
-        Args: { p_id: string };
-        Returns: undefined;
-      };
+      cloud_delete_file: { Args: { p_id: string }; Returns: string };
+      cloud_delete_folder: { Args: { p_id: string }; Returns: undefined };
+      cloud_is_admin: { Args: { p_school: string }; Returns: boolean };
+      cloud_mime_ok: { Args: { p_mime: string }; Returns: boolean };
       cloud_object_access: {
         Args: { p_mode: string; p_name: string };
         Returns: boolean;
       };
+      cloud_path_ok: { Args: { p_path: string }; Returns: boolean };
+      cloud_quota_bytes: { Args: { p_school: string }; Returns: number };
       cloud_register_file: {
-        Args: { p_folder: string; p_name: string; p_path: string; p_school: string };
+        Args: {
+          p_folder: string;
+          p_name: string;
+          p_path: string;
+          p_school: string;
+        };
         Returns: string;
       };
       cloud_save_folder: {
@@ -3484,10 +3627,8 @@ export type Database = {
         Args: { p_folder: string; p_id: string; p_name: string };
         Returns: undefined;
       };
-      cloud_usage: {
-        Args: { p_school: string };
-        Returns: Json;
-      };
+      cloud_usage: { Args: { p_school: string }; Returns: Json };
+      cloud_used_bytes: { Args: { p_school: string }; Returns: number };
       contract_plan: {
         Args: { p_plan_id: string; p_student_id: string };
         Returns: Json;
@@ -3632,6 +3773,10 @@ export type Database = {
           school_id: string;
           status: Database["public"]["Enums"]["subscription_status"];
         }[];
+      };
+      my_check_in_questions: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
       my_consent_status: {
         Args: Record<PropertyKey, never>;
@@ -3846,6 +3991,10 @@ export type Database = {
         Args: { p_approve: boolean; p_ids: string[] };
         Returns: number;
       };
+      review_check_in_answers: {
+        Args: { p_approve: boolean; p_ids: string[] };
+        Returns: number;
+      };
       rotate_check_in_code: { Args: { p_school_id: string }; Returns: string };
       rut_is_valid: { Args: { p_rut: string }; Returns: boolean };
       rut_key: { Args: { p_rut: string }; Returns: string };
@@ -3999,6 +4148,7 @@ export type Database = {
         Args: { p_handle: string; p_slug: string };
         Returns: Json;
       };
+      student_xp: { Args: { p_student_id: string }; Returns: number };
       submit_achievement: {
         Args: {
           p_art_id: string;
