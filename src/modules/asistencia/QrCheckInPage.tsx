@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '../../lib/nav'
 import { Icon } from '../../ui/Icon'
+import { AnswerForm } from '../preguntas/CheckInQuestions'
+import { answerableKey, findForQr, myAnswerable } from '../preguntas/api'
 import { currentSpot, distanceText, qrCheckIn, qrErrorText, QR_RADIUS_M, type QrResult, type Spot } from './qr'
 
 // Landing of the printed QR (/app/qr/<code>). The app layout already sent the visitor through login if needed;
@@ -15,6 +17,12 @@ export function QrCheckInPage({ token }: { token: string }) {
   const started = useRef(false)
   const spot = useRef<Spot>(null)
   const who = useRef<string | undefined>(undefined) // the person a guardian chose, kept for "try again"
+  // The school's questions about the class just marked (odd/tasks/preguntas-clase.md S2), under the result.
+  const marked = res && 'ok' in res ? res : null
+  const answerable = useQuery({ queryKey: answerableKey, queryFn: myAnswerable, enabled: Boolean(marked) })
+  const [questions, setQuestions] = useState<'ask' | 'closed'>('ask')
+  const item = marked && questions === 'ask' && !busy ? findForQr(answerable.data ?? [], marked) : null
+  const ask = item && <AnswerForm key={item.attendance_id} item={item} inline headingId="qr-questions-h" onDone={() => setQuestions('closed')} onSkip={() => setQuestions('closed')} />
 
   const run = async (studentId?: string, locate = false) => {
     setError(null)
@@ -27,6 +35,7 @@ export function QrCheckInPage({ token }: { token: string }) {
     try {
       const r = await qrCheckIn(token, who.current, spot.current)
       setRes(r)
+      setQuestions('ask')
       if ('ok' in r) qc.invalidateQueries()
     } catch (e) {
       setError((e as Error).message)
@@ -74,6 +83,7 @@ export function QrCheckInPage({ token }: { token: string }) {
           </p>
           <button type="button" className="btn" onClick={() => run(who.current, true)}><Icon name="pin" size={16} /> Volver a intentar con mi ubicación</button>
           <Link className="btn btn--ghost" to="/app/asistencia">Ver mi asistencia</Link>
+          {ask}
         </section>
       )}
 
@@ -84,7 +94,7 @@ export function QrCheckInPage({ token }: { token: string }) {
           <p className="qr-checkin__class">{res.class}</p>
           <p className="hint">{res.start}–{res.end} · {res.student}</p>
           <p className="hint">{res.already ? 'Tu asistencia a esta clase ya estaba registrada.' : 'Quedó confirmada y suma XP. ¡Buen entrenamiento!'}</p>
-          <Link className="btn btn--ghost" to="/app/asistencia">Ver mi asistencia</Link>
+          {ask || <Link className="btn btn--ghost" to="/app/asistencia">Ver mi asistencia</Link>}
         </section>
       )}
 

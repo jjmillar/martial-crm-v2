@@ -15,9 +15,9 @@ Branch: `preguntas-clase` (one commit per task, PR + Netlify deploy preview; DB 
 - [x] **T1 DB.** Migration `20261209000001_check_in_questions.sql`: tables `check_in_questions`, `check_in_answers`; RPCs `my_check_in_questions()`, `answer_check_in()`, `review_check_in_answers()`; `student_xp()` and the new XP in `student_progress`, `student_public_profile`, `student_milestones`. Test first: `scripts/db/check_in_questions.check.mjs`.
   - Files: supabase/migrations/20261209000001_check_in_questions.sql, scripts/db/check_in_questions.check.mjs
   - Risk: high (XP everywhere, new RPCs) → security.check + advisors after push.
-- [ ] **T2 Student.** `src/modules/portal/questions.ts` (api + validation, unit tests first), `CheckInQuestions.tsx` pop-up; wired in TodayCheckIn, history and the QR page.
+- [x] **T2 Student.** `src/modules/preguntas/api.ts` (api + validation, unit tests first), `CheckInQuestions.tsx` (AnswerForm, AnswerDialog pop-up, AnswerLine); wired in TodayCheckIn, the history and the QR page (inline under the result).
   - UI: impeccable (craft-floor)
-  - Files: src/modules/portal/*, src/modules/asistencia/QrCheckInPage.tsx
+  - Files: src/modules/preguntas/*, src/modules/portal/StudentPortal.tsx, src/modules/portal/api.ts, src/modules/asistencia/QrCheckInPage.tsx, app/layout.tsx, src/lib/database.generated.ts (hand-added until the push regenerates it)
 - [ ] **T3 School + team.** Ajustes → "Preguntas de la clase" (`src/modules/ajustes/PreguntasClase.tsx`) and the "Respuestas" items in Tareas → Aprobaciones. Component tests first. Mocked Playwright QA at 390/1440, light/dark.
   - UI: impeccable (craft-floor)
   - Files: src/modules/ajustes/*, src/modules/tareas/Aprobaciones.tsx
@@ -27,3 +27,4 @@ Branch: `preguntas-clase` (one commit per task, PR + Netlify deploy preview; DB 
 - 2026-12-09 literal request: "quiero agregar que cuando un alumno marque la asistencia d la clase, que tambien pueda responder un par de preguntas, que pueden ser configurables para el CEO de la escuela, y que dan otros 10xp si se responden y el profe las lee y aprueba".
 - Decisions taken without asking (reported to the user): "CEO de la escuela" = the school's owner and admins (who already manage Ajustes); up to 3 questions; +10 XP once per class, not per question; any team member reviews (the request says "el profe"); answers can be sent up to 7 days after the class, the same window as marking.
 - T1: check_in_questions.check.mjs written first, RED observed (table missing). Two test-harness fixes (system inserts must clear the JWT claims; self check-ins stay pending until updated), then 56/56 PASS. Full `test:db` green (38 files, security.check included): no anon access, `student_xp` internal only.
+- T2: api.test.ts first, RED observed (module missing), then 6/6 GREEN. CheckInQuestions.test.tsx written right after the component (not RED-first): 6/6. Moved the module to `src/modules/preguntas/` (team and Ajustes use it too). Global CSS goes in app/layout.tsx (Next). Visual QA done together with T3.

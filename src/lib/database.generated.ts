@@ -590,6 +590,104 @@ export type Database = {
           },
         ];
       };
+      check_in_answers: {
+        Row: {
+          answers: Json;
+          attendance_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          school_id: string;
+          status: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answers: Json;
+          attendance_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          school_id: string;
+          status?: string;
+          student_id: string;
+        };
+        Update: {
+          answers?: Json;
+          attendance_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          school_id?: string;
+          status?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "check_in_answers_attendance_id_fkey";
+            columns: ["attendance_id"];
+            isOneToOne: true;
+            referencedRelation: "attendance";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "check_in_answers_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "check_in_answers_student_id_school_id_fkey";
+            columns: ["student_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id", "school_id"];
+          },
+        ];
+      };
+      check_in_questions: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          position: number;
+          prompt: string;
+          school_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          prompt: string;
+          school_id: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          prompt?: string;
+          school_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "check_in_questions_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       class_tags: {
         Row: {
           class_id: string;
@@ -3319,6 +3417,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      answer_check_in: {
+        Args: { p_answers: Json; p_attendance_id: string };
+        Returns: string;
+      };
       check_in_for: {
         Args: { p_class_id: string; p_date: string; p_student_id: string };
         Returns: {
@@ -3739,6 +3841,11 @@ export type Database = {
         Returns: string;
       };
       request_ip: { Args: Record<PropertyKey, never>; Returns: string };
+      my_check_in_questions: { Args: Record<PropertyKey, never>; Returns: Json };
+      review_check_in_answers: {
+        Args: { p_approve: boolean; p_ids: string[] };
+        Returns: number;
+      };
       review_attendance: {
         Args: { p_approve: boolean; p_ids: string[] };
         Returns: number;

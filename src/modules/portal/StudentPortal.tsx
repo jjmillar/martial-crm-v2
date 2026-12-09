@@ -20,6 +20,8 @@ import { classOpen, opensAt } from '../asistencia/api'
 import { classesKey, listClasses, type ClassFull } from '../clases/api'
 import { MisCinturones, MisLogros } from '../artes/Logros'
 import { SkillsBreakdown } from './SkillsBreakdown'
+import { AnswerDialog, AnswerLine, useAnswerable } from '../preguntas/CheckInQuestions'
+import { answerableKey, findAnswerable, myAnswerable, type Answerable } from '../preguntas/api'
 import {
   checkIn, myAttendance, myAttendanceKey, myEnrollments, myPendingPayments, progressKey, studentProgress, undoCheckIn,
   XP_PER_CLASS, type MyAttendance,
@@ -48,6 +50,7 @@ export function TodayCheckIn() {
   const att = useQuery({ queryKey: myAttendanceKey(studentId), queryFn: () => myAttendance(studentId!), enabled: Boolean(studentId) })
   const [error, setError] = useState<string | null>(null)
   const pastMore = useShowMore('portal.pasadas')
+  const ask = useAsk()
 
   const blocksOn = (date: string) => {
     const wd = isoWeekday(date)
@@ -74,7 +77,18 @@ export function TodayCheckIn() {
     qc.invalidateQueries({ queryKey: myAttendanceKey(studentId) }),
     qc.invalidateQueries({ queryKey: progressKey(studentId) }),
   ])
-  const mark = useMutation({ mutationFn: (v: { classId: string; date: string }) => checkIn(studentId!, v.classId, v.date), onMutate: () => setError(null), onSuccess: refresh, onError: (e: Error) => setError(e.message) })
+  const mark = useMutation({
+    mutationFn: (v: { classId: string; date: string }) => checkIn(studentId!, v.classId, v.date),
+    onMutate: () => setError(null),
+    onSuccess: async (_, v) => {
+      await refresh()
+      // The school's questions about the class, right away (odd/tasks/preguntas-clase.md S2); answering is optional.
+      const list = await qc.fetchQuery({ queryKey: answerableKey, queryFn: myAnswerable, staleTime: 0 }).catch(() => [])
+      const item = findAnswerable(list, { studentId: studentId!, classId: v.classId, date: v.date })
+      if (item) ask.open(item)
+    },
+    onError: (e: Error) => setError(e.message),
+  })
   const undo = useMutation({ mutationFn: (v: { classId: string; date: string }) => undoCheckIn(studentId!, v.classId, v.date), onMutate: () => setError(null), onSuccess: refresh, onError: (e: Error) => setError(e.message) })
 
   const row = ({ c, s, date }: { c: ClassFull; s: ClassFull['schedules'][number]; date: string }) => {
@@ -86,6 +100,7 @@ export function TodayCheckIn() {
         <span className="today-list__name">
           <strong>{c.name}</strong>
           <span className="hint">{isToday ? `${hhmm(s.start_time)}–${hhmm(s.end_time)}` : dayLabel(date, today)}{c.room ? ` · ${c.room}` : ''}</span>
+          {a && <AnswerLine status={a.answer?.status ?? null} item={ask.byAttendance.get(a.id) ?? null} onAnswer={ask.open} />}
         </span>
         {!a && (classOpen(date, s.start_time) ? (
           <button type="button" className="btn" aria-label="Marcar asistencia" disabled={mark.isPending} onClick={() => mark.mutate({ classId: c.id, date })}>
@@ -119,8 +134,23 @@ export function TodayCheckIn() {
           <ShowMore shown={pastMore.shown} total={past.length} onMore={pastMore.more} />
         </>
       )}
+      {ask.dialog}
     </div>
   )
+}
+
+/** The check-in questions of the classes on screen: what can still be answered, and the pop-up to answer. */
+function useAsk() {
+  const { child } = useMe()
+  const list = useAnswerable()
+  const [item, setItem] = useState<Answerable | null>(null)
+  const [open, setOpen] = useState(false)
+  const byAttendance = useMemo(() => new Map((list.data ?? []).map((a) => [a.attendance_id, a])), [list.data])
+  return {
+    byAttendance,
+    open: (a: Answerable) => { setItem(a); setOpen(true) },
+    dialog: <AnswerDialog item={item} open={open} child={child} onClose={() => setOpen(false)} />,
+  }
 }
 
 /** "Ayer" / "Lunes 16 de noviembre" for the earlier days list. */
@@ -131,17 +161,25 @@ function dayLabel(date: string, today: string): string {
 
 
 function AttendanceHistory({ rows, child = false }: { rows: MyAttendance[]; child?: boolean }) {
+  const ask = useAsk()
   if (rows.length === 0) return <p className="hint">{child ? 'Todavía no tiene asistencias registradas.' : 'Todavía no tienes asistencias registradas.'}</p>
   return (
-    <ul className="today-list">
-      {rows.map((a) => (
-        <li key={a.id} style={{ ['--class-color' as string]: a.class?.color }}>
-          <span className="today-list__time">{formatDate(a.date).slice(0, 5)}</span>
-          <span className="today-list__name"><strong>{a.class?.name ?? 'Clase'}</strong><span className="hint">{a.self_marked ? (child ? 'Marcada por ti (apoderado)' : 'Marcada por ti') : child ? 'Marcada por su profesor' : 'Marcada por tu profesor'}</span></span>
-          {a.confirmed_at ? <span className="tag tag--ok">+{XP_PER_CLASS} XP</span> : <span className="tag tag--wait">Por aprobar</span>}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="today-list">
+        {rows.map((a) => (
+          <li key={a.id} style={{ ['--class-color' as string]: a.class?.color }}>
+            <span className="today-list__time">{formatDate(a.date).slice(0, 5)}</span>
+            <span className="today-list__name">
+              <strong>{a.class?.name ?? 'Clase'}</strong>
+              <span className="hint">{a.self_marked ? (child ? 'Marcada por ti (apoderado)' : 'Marcada por ti') : child ? 'Marcada por su profesor' : 'Marcada por tu profesor'}</span>
+              <AnswerLine status={a.answer?.status ?? null} item={ask.byAttendance.get(a.id) ?? null} onAnswer={ask.open} />
+            </span>
+            {a.confirmed_at ? <span className="tag tag--ok">+{XP_PER_CLASS} XP</span> : <span className="tag tag--wait">Por aprobar</span>}
+          </li>
+        ))}
+      </ul>
+      {ask.dialog}
+    </>
   )
 }
 
