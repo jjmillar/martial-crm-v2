@@ -813,6 +813,115 @@ export type Database = {
           },
         ];
       };
+      cloud_files: {
+        Row: {
+          created_at: string;
+          folder_id: string | null;
+          id: string;
+          mime: string;
+          name: string;
+          path: string;
+          school_id: string;
+          size_bytes: number;
+          updated_at: string;
+          uploaded_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          folder_id?: string | null;
+          id?: string;
+          mime: string;
+          name: string;
+          path: string;
+          school_id: string;
+          size_bytes: number;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          folder_id?: string | null;
+          id?: string;
+          mime?: string;
+          name?: string;
+          path?: string;
+          school_id?: string;
+          size_bytes?: number;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cloud_files_folder_id_fkey";
+            columns: ["folder_id"];
+            isOneToOne: false;
+            referencedRelation: "cloud_folders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cloud_files_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cloud_folders: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          school_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          school_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          school_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cloud_folders_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cloud_quotas: {
+        Row: {
+          quota_bytes: number;
+          school_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          quota_bytes: number;
+          school_id: string;
+        };
+        Update: {
+          quota_bytes?: number;
+          school_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cloud_quotas_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: true;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       consent_documents: {
         Row: {
           active: boolean;
@@ -3487,6 +3596,39 @@ export type Database = {
         Args: { p_class_id: string; p_date: string };
         Returns: boolean;
       };
+      cloud_clean_name: {
+        Args: { p_max: number; p_name: string };
+        Returns: string;
+      };
+      cloud_delete_file: { Args: { p_id: string }; Returns: string };
+      cloud_delete_folder: { Args: { p_id: string }; Returns: undefined };
+      cloud_is_admin: { Args: { p_school: string }; Returns: boolean };
+      cloud_mime_ok: { Args: { p_mime: string }; Returns: boolean };
+      cloud_object_access: {
+        Args: { p_mode: string; p_name: string };
+        Returns: boolean;
+      };
+      cloud_path_ok: { Args: { p_path: string }; Returns: boolean };
+      cloud_quota_bytes: { Args: { p_school: string }; Returns: number };
+      cloud_register_file: {
+        Args: {
+          p_folder: string;
+          p_name: string;
+          p_path: string;
+          p_school: string;
+        };
+        Returns: string;
+      };
+      cloud_save_folder: {
+        Args: { p_id: string; p_name: string; p_school: string };
+        Returns: string;
+      };
+      cloud_update_file: {
+        Args: { p_folder: string; p_id: string; p_name: string };
+        Returns: undefined;
+      };
+      cloud_usage: { Args: { p_school: string }; Returns: Json };
+      cloud_used_bytes: { Args: { p_school: string }; Returns: number };
       contract_plan: {
         Args: { p_plan_id: string; p_student_id: string };
         Returns: Json;

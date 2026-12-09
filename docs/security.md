@@ -170,6 +170,16 @@ aunque la funcionalidad esté lista.
 - Health notes are sensitive data (Ley 21.719): RLS lets only the school's admins/owner, the signer and the student (or guardian) read signatures; teachers (`user` role) do not.
 - Abuse limits: trial bookings keep their IP rate limit; `sign_student_consent` allows 10 signatures per hour per account.
 
+## Nube de la escuela (2026-12-07, migrations 20261207000001 / 20261207000002)
+- Quién: solo admins y dueño de la escuela (y el CEO de plataforma) vía `has_school_role(…, admin)`. Profesores (`user`), alumnos, apoderados, `anon` y otras escuelas no ven ni cambian nada (RLS en `cloud_files`/`cloud_folders` y políticas de storage).
+- Bucket `nube` **privado**: 5 MB por archivo, lista blanca de tipos (PDF, JPG/PNG/WebP, Word/Excel/PowerPoint antiguos y nuevos, OpenDocument, TXT, CSV; nunca HTML, SVG ni ejecutables). Sin política de update: no se sobrescriben objetos. Se abren con URLs firmadas de 60 s; las descargas van con `Content-Disposition: attachment` y el nombre visible.
+- Ruta `<escuela>/<uuid>.<ext>` (nombre aleatorio, nunca el del usuario); `cloud_path_ok()` la valida. `cloud_object_access(path, mode)` decide `read`/`upload`/`delete`: subir solo bajo la cuota; borrar del bucket solo objetos sin fila (después de `cloud_delete_file`, o subidas rechazadas).
+- Filas escritas solo por RPCs security definer: `cloud_register_file` lee el tamaño y tipo **reales** desde `storage.objects` (no los del cliente) y rechaza > 5 MB, tipos fuera de la lista y cuota excedida; `cloud_update_file` (nombre y carpeta, nada más), `cloud_delete_file` / `cloud_delete_folder` (auditados en `audit_log`), `cloud_save_folder` (único por escuela, nombres reservados, máx. 100), `cloud_usage`. Nombres: 1–120 (carpetas 1–60), sin `/`, `\` ni caracteres de control.
+- Cuota por escuela: 200 MB por defecto; la sube solo la plataforma en `cloud_quotas` (sin grants para `authenticated`). Se cuenta desde `storage.objects` (incluye subidas aún sin registrar). Referencia: Supabase Free trae 1 GB de archivos y Pro 100 GB (+≈USD 0,021/GB).
+- En el navegador, antes de subir: extensión en la lista blanca, tipo deducido de la extensión y primeros bytes que coinciden (OWASP File Upload).
+- Consentimientos firmados: no se copian al bucket. La carpeta fija se arma desde `consent_signatures` (RLS existente: solo admins/dueño de la escuela, el firmante y el alumno) y cada PDF se genera en el navegador (`src/modules/nube/pdf.ts`, sin dependencias). No hay forma de renombrarlos, moverlos ni borrarlos.
+- Tests: `scripts/db/cloud.check.mjs` (63 checks).
+
 ## Check-in questions (2026-12-09, migration 20261209000001)
 - `check_in_questions`: read by the school's team (`is_school_member`), written only by owner/admins (`has_school_role(admin)` on insert/update/delete); school fixed after insert; at most 3 active per school (trigger with an advisory lock). Students never read the table: they get the active questions only through `my_check_in_questions()`.
 - `check_in_answers`: no insert/update/delete for `authenticated` (revoked, and no RLS write policy). Read: the school's team, and the student or their guardian (`my_student_ids()`). One row per attendance (unique), deleted with it (a rejected attendance takes its answers along).
