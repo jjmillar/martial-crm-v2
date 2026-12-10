@@ -15,7 +15,7 @@ Branch: `pagos-parciales` (one commit per task, PR + Netlify deploy preview; DB 
 
 - [x] **T1 DB.** Migration `20261210000001_partial_payments.sql`: `payments.paid_amount` (+ backfill, check ≤ amount, guard), `payment_submissions.by_school`, `submit_payment(p_payment_id, p_method, p_reference, p_amount)`, `decide_payment_submission` (approve = part), `register_payment_part` (admins), trigger approved part → paid_amount / paid. Test first: `scripts/db/partial_payments.check.mjs`.
   - Risk: high (money, RLS) → security check + advisors after push.
-- [ ] **T2 Student.** `pagar/api.ts` (balance, submit amount, parts) + Checkout "Pagar solo una parte". Unit tests first.
+- [x] **T2 Student.** `pagar/api.ts` (balance, submit amount, parts) + Checkout "Pagar solo una parte". Unit tests first.
   - UI: impeccable (craft-floor)
 - [ ] **T3 School.** Payment detail parts + "Registrar abono" pop-up; Registrar pago with a first part; methods only transfer/cash; Aprobaciones label.
   - UI: impeccable (craft-floor)
@@ -24,3 +24,4 @@ Branch: `pagos-parciales` (one commit per task, PR + Netlify deploy preview; DB 
 ## Log
 - 2026-12-10 literal request: "quiero que agregues la opcion de pago parcial cuando alguien quiera pagar y paga cierto monto y desues paga otro. Además que las opciones de pago sean transferencia y/o efectivo."
 - T1: partial_payments.check.mjs written first, RED observed (column "paid_amount" does not exist); then 39/39 GREEN. Full test:db 39 files green (payment_gateway, discounts, contract_plan unchanged).
+- T2: parts.test.ts written first, RED observed (module ./parts missing); then 10/10 GREEN. Checkout: "¿Cuánto pagas ahora?" with the toggle "Pagar solo una parte", amount validated inline; summary shows the balance; PartsList (bar + parts). Types for the new columns/RPCs added by hand until the post-push regen.

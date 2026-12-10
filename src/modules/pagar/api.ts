@@ -21,8 +21,10 @@ export const payHref = (paymentId: string) => `/app/pagar/${paymentId}`
 export type Submission = {
   id: string; payment_id: string; school_id: string; student_id: string; method: string; amount: number; reference: string | null
   status: 'pendiente' | 'aprobada' | 'rechazada'; reject_reason: string | null; created_at: string; decided_at: string | null
+  /** A part the school registered itself (not reported by the student). */
+  by_school: boolean
 }
-const subCols = 'id, payment_id, school_id, student_id, method, amount, reference, status, reject_reason, created_at, decided_at'
+const subCols = 'id, payment_id, school_id, student_id, method, amount, reference, status, reject_reason, created_at, decided_at, by_school'
 
 /** Latest submission per payment ("paymentId" → submission). */
 export async function latestSubmissions(filter: { studentId?: string; schoolId?: string }): Promise<Map<string, Submission>> {
@@ -45,10 +47,12 @@ export async function listMySubmissions(studentId: string): Promise<(Submission 
   return (data as unknown as (Submission & { payment: { concept: string } | null })[]).map((s) => ({ ...s, concept: s.payment?.concept ?? 'Pago' }))
 }
 
-export async function submitPayment(paymentId: string, method: PayMethod, reference: string): Promise<void> {
-  const { error } = await supabase.rpc('submit_payment', { p_payment_id: paymentId, p_method: method, p_reference: reference.trim().slice(0, 120) })
+/** Reports a payment (or a part of it: amount ≤ balance; no amount = the whole balance). */
+export async function submitPayment(paymentId: string, method: PayMethod, reference: string, amount?: number): Promise<void> {
+  const { error } = await supabase.rpc('submit_payment', { p_payment_id: paymentId, p_method: method, p_reference: reference.trim().slice(0, 120), ...(amount ? { p_amount: amount } : {}) })
   if (!error) return
   if (error.message.includes('already submitted')) throw new Error('Este pago ya está en revisión.')
+  if (error.message.includes('exceeds balance')) throw new Error('El monto supera lo que falta por pagar.')
   if (error.message.includes('not pending')) throw new Error('Este pago ya no está pendiente.')
   if (error.message.includes('not configured')) throw new Error('Tu escuela aún no configura sus datos de transferencia.')
   throw new Error('No se pudo enviar el pago. Intenta de nuevo.')
@@ -73,7 +77,35 @@ export function useReviewsCount() {
 
 /** Ids of paid payments with a double check (the student reported them and the school approved). */
 export const doubleChecked = (subs: Map<string, Submission> | undefined) =>
-  new Set([...(subs?.values() ?? [])].filter((s) => s.status === 'aprobada').map((s) => s.payment_id))
+  new Set([...(subs?.values() ?? [])].filter((s) => s.status === 'aprobada' && !s.by_school).map((s) => s.payment_id))
+
+// Parts (abonos) ---------------------------------------------------------------------------------------------------
+export const partsKey = (paymentId: string) => ['payment-parts', paymentId] as const
+
+/** Every report/part of one payment, oldest first (approved ones are the parts that count). */
+export async function listParts(paymentId: string): Promise<Submission[]> {
+  const { data, error } = await supabase.from('payment_submissions').select(subCols).eq('payment_id', paymentId).order('created_at').limit(100)
+  if (error) throw error
+  return data as Submission[]
+}
+
+/** Approved parts of a school confirmed since a day (YYYY-MM-DD), for "Recaudado". */
+export async function listApprovedParts(schoolId: string, since: string): Promise<Pick<Submission, 'payment_id' | 'amount' | 'status' | 'decided_at'>[]> {
+  const { data, error } = await supabase.from('payment_submissions').select('payment_id, amount, status, decided_at')
+    .eq('school_id', schoolId).eq('status', 'aprobada').gte('decided_at', new Date(Date.parse(`${since}T00:00:00Z`) - 86_400_000).toISOString()) // a day early: Santiago is behind UTC.limit(5000)
+  if (error) throw error
+  return data as Pick<Submission, 'payment_id' | 'amount' | 'status' | 'decided_at'>[]
+}
+
+/** Admins register a part they received (transfer or cash), confirmed at once. */
+export async function registerPart(paymentId: string, amount: number, method: PayMethod, note: string): Promise<void> {
+  const { error } = await supabase.rpc('register_payment_part', { p_payment_id: paymentId, p_amount: amount, p_method: method, p_reference: note.trim().slice(0, 120) })
+  if (!error) return
+  if (error.message.includes('exceeds balance')) throw new Error('El abono supera lo que falta por pagar.')
+  if (error.message.includes('already submitted')) throw new Error('El alumno avisó un pago que está en revisión: apruébalo o recházalo primero (Tareas).')
+  if (error.message.includes('not pending')) throw new Error('Este pago ya no está pendiente.')
+  throw new Error('No se pudo registrar el abono. Intenta de nuevo.')
+}
 export async function decideSubmission(id: string, approve: boolean, reason?: string): Promise<void> {
   const { error } = await supabase.rpc('decide_payment_submission', { p_id: id, p_approve: approve, p_reason: reason ?? '' })
   if (error) throw new Error(error.message.includes('already decided') ? 'Este pago ya fue revisado.' : 'No se pudo guardar la revisión.')

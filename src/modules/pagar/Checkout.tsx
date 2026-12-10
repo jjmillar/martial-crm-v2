@@ -8,7 +8,10 @@ import { formatDate, santiagoDate } from '../../lib/dates'
 import { Icon } from '../../ui/Icon'
 import { Modal } from '../../ui/Modal'
 import { MoreLink } from '../../ui/MoreLink'
-import { latestSubmissions, submissionsKey, submitPayment, transferOf, type PayMethod, type Submission, type Transfer } from './api'
+import { latestSubmissions, partsKey, submissionsKey, submitPayment, transferOf, type PayMethod, type Submission, type Transfer } from './api'
+import { balanceOf, parsePart } from './parts'
+import { PartsList } from './PartsList'
+import { Toggle } from '../../ui/Toggle'
 import { CodeField } from '../descuentos/CodeField'
 import { redeemOnPayment } from '../descuentos/api'
 
@@ -19,14 +22,14 @@ const methods: { id: Method; label: string; hint: string; enabled: boolean }[] =
   { id: 'tarjeta', label: 'Tarjeta de débito o crédito', hint: 'Próximamente', enabled: false },
 ]
 
-type Pay = { id: string; concept: string; amount: number; due_date: string | null; status: string; school_id: string; discount_amount: number; discount_code: string | null }
+type Pay = { id: string; concept: string; amount: number; paid_amount: number; due_date: string | null; status: string; school_id: string; discount_amount: number; discount_code: string | null }
 
 function usePay(id: string | undefined) {
   const { student: myStudent } = useSchool()
   const pay = useQuery({
     queryKey: ['pay', id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('payments').select('id, concept, amount, due_date, status, school_id, discount_amount, discount_code').eq('id', id!).maybeSingle()
+      const { data, error } = await supabase.from('payments').select('id, concept, amount, paid_amount, due_date, status, school_id, discount_amount, discount_code').eq('id', id!).maybeSingle()
       if (error) throw error
       return data as Pay | null
     },
@@ -96,21 +99,31 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
   const [method, setMethod] = useState<Method | null>(null)
   const [reference, setReference] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Partial payment (abono): the whole balance by default, or a part the student types.
+  const balance = balanceOf(p)
+  const partial = p.paid_amount > 0
+  const [onlyPart, setOnlyPart] = useState(false)
+  const [partText, setPartText] = useState('')
+  const part = onlyPart ? parsePart(partText, balance) : { amount: balance }
+  const [partTouched, setPartTouched] = useState(false)
+  const toPay = part.amount ?? 0
 
   const send = useMutation({
-    mutationFn: () => submitPayment(p.id, method as PayMethod, reference),
+    mutationFn: () => submitPayment(p.id, method as PayMethod, reference, onlyPart ? part.amount : undefined),
     onMutate: () => setError(null),
     onSuccess: () => Promise.all([
       qc.invalidateQueries({ queryKey: submissionsKey(myStudent?.id) }),
       qc.invalidateQueries({ queryKey: ['my-payments'] }),
       qc.invalidateQueries({ queryKey: ['payment-submissions'] }),
+      qc.invalidateQueries({ queryKey: partsKey(p.id) }),
     ]),
     onError: (e: Error) => setError(e.message),
   })
 
   const inReview = last?.status === 'pendiente' || send.isSuccess
   const paid = p.status === 'pagado'
-  const ready = method === 'efectivo' || (method === 'transferencia' && Boolean(transfer))
+  const ready = (method === 'efectivo' || (method === 'transferencia' && Boolean(transfer))) && toPay > 0
+  const sent = send.isSuccess ? toPay : last?.amount
 
   return (
     <>
@@ -121,14 +134,16 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
           {p.due_date && <span className="hint">Vence el {formatDate(p.due_date)}</span>}
         </div>
         <div className="checkout__total">
-          {p.discount_amount > 0 && <s className="hint">{formatCLP(p.amount + p.discount_amount)}</s>}
-          <p className="checkout__amount">{formatCLP(p.amount)}</p>
+          {p.discount_amount > 0 && !partial && <s className="hint">{formatCLP(p.amount + p.discount_amount)}</s>}
+          <p className="checkout__amount">{formatCLP(paid ? p.amount : balance)}</p>
+          {partial && !paid && <span className="hint">por pagar de {formatCLP(p.amount)}</span>}
         </div>
       </section>
+      {partial && <PartsList paymentId={p.id} amount={p.amount} paid={p.paid_amount} />}
       {p.discount_amount > 0 && (
         <p className="checkout__discount" role="status"><Icon name="tag" size={16} /> <span>Código <b>{p.discount_code}</b>: −{formatCLP(p.discount_amount)}</span></p>
       )}
-      {!paid && !inReview && p.discount_amount === 0 && (
+      {!paid && !inReview && p.discount_amount === 0 && !partial && (
         <CodeField apply={(c) => redeemOnPayment(p.id, c)} onApplied={() => Promise.all([
           qc.invalidateQueries({ queryKey: ['pay', p.id] }),
           qc.invalidateQueries({ queryKey: ['my-payments'] }),
@@ -144,8 +159,8 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
         <section className="card checkout__state" role="status">
           <Icon name="clock" size={22} />
           <div>
-            <strong>Tu pago está por confirmar</strong>
-            <p className="hint">Avisamos a {school?.name ?? 'tu escuela'}. Cuando lo confirme, aparecerá como pagado ✓✓{last?.created_at && !send.isSuccess ? ` (avisaste el ${formatDate(santiagoDate(last.created_at))})` : ''}.</p>
+            <strong>{sent && sent < (partial ? balance : p.amount) ? `Tu abono de ${formatCLP(sent)} está por confirmar` : 'Tu pago está por confirmar'}</strong>
+            <p className="hint">Avisamos a {school?.name ?? 'tu escuela'}. Cuando lo confirme, {sent && sent < (partial ? balance : p.amount) ? 'se descontará de lo que falta por pagar' : 'aparecerá como pagado ✓✓'}{last?.created_at && !send.isSuccess ? ` (avisaste el ${formatDate(santiagoDate(last.created_at))})` : ''}.</p>
             {onClose ? <button type="button" className="btn btn--ghost" onClick={onClose}>Listo</button> : <Link className="btn btn--ghost" to="/app/pagos">Volver a mis pagos</Link>}
           </div>
         </section>
@@ -168,11 +183,29 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
             </div>
           </section>
 
+          <section className="card form-section checkout__part" aria-labelledby="ck-part">
+            <h2 id="ck-part">¿Cuánto pagas ahora?</h2>
+            <Toggle checked={onlyPart} onChange={(v) => { setOnlyPart(v); setPartTouched(false); if (v && !partText) setPartText('') }}
+              label="Pagar solo una parte" hint={`Abona lo que puedas ahora y el resto después. ${partial ? 'Te falta' : 'El total es'} ${formatCLP(balance)}.`} />
+            {onlyPart && (
+              <div className="field">
+                <label htmlFor="ck-part-amount">Monto del abono (CLP)</label>
+                <input id="ck-part-amount" className="input" inputMode="numeric" autoComplete="off" value={partText} placeholder={formatCLP(Math.round(balance / 2))}
+                  aria-invalid={partTouched && Boolean(part.error)} aria-describedby="ck-part-hint"
+                  onChange={(e) => setPartText(e.target.value)}
+                  onBlur={() => { setPartTouched(true); if (part.amount) setPartText(formatCLP(part.amount)) }} />
+                <span id="ck-part-hint" className={partTouched && part.error ? 'field__error' : 'hint'}>
+                  {partTouched && part.error ? part.error : `Entre $1 y ${formatCLP(balance)}. Lo que falte queda pendiente.`}
+                </span>
+              </div>
+            )}
+          </section>
+
           {method === 'transferencia' && (
             transfer ? (
               <section className="card form-section" aria-labelledby="ck-transfer">
-                <TransferData t={transfer} amount={p.amount} concept={p.concept}>
-                  <p className="hint">Transfiere <b>{formatCLP(p.amount)}</b> a esta cuenta y después presiona <b>Ya pagué</b>.</p>
+                <TransferData t={transfer} amount={toPay} concept={p.concept}>
+                  <p className="hint">Transfiere <b>{formatCLP(toPay)}</b> a esta cuenta y después presiona <b>Ya pagué</b>.</p>
                 </TransferData>
               </section>
             ) : (
@@ -183,7 +216,7 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
           {method === 'efectivo' && (
             <section className="card form-section" aria-labelledby="ck-cash">
               <h2 id="ck-cash">Pago en efectivo</h2>
-              <p className="hint">Paga <b>{formatCLP(p.amount)}</b> en la escuela y presiona <b>Ya pagué</b>: un administrador lo confirma.</p>
+              <p className="hint">Paga <b>{formatCLP(toPay)}</b> en la escuela y presiona <b>Ya pagué</b>: un administrador lo confirma.</p>
               <div className="field">
                 <label htmlFor="ck-cash-ref">¿A quién le pagaste? (opcional)</label>
                 <input id="ck-cash-ref" className="input" maxLength={120} value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Ej: al profe Juan, el martes" />
@@ -194,9 +227,9 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
           {error && <p className="alert" role="alert">{error}</p>}
           <div className="checkout__pay">
             <button type="button" className="btn" disabled={!ready || send.isPending} onClick={() => send.mutate()}>
-              <Icon name="check" size={16} /> {send.isPending ? 'Enviando…' : `Ya pagué ${formatCLP(p.amount)}`}
+              <Icon name="check" size={16} /> {send.isPending ? 'Enviando…' : `Ya pagué ${toPay > 0 ? formatCLP(toPay) : ''}`.trim()}
             </button>
-            <p className="hint">{ready ? 'Presiónalo cuando hayas pagado: tu escuela lo confirmará.' : 'Elige cómo pagaste para continuar.'}</p>
+            <p className="hint">{ready ? 'Presiónalo cuando hayas pagado: tu escuela lo confirmará.' : !method ? 'Elige cómo pagaste para continuar.' : toPay > 0 ? 'Elige otro medio de pago para continuar.' : 'Escribe el monto del abono para continuar.'}</p>
           </div>
         </>
       )}
