@@ -819,3 +819,86 @@
   margin: 0;
   color: var(--warn);
 }
+
+/* Partial payments (abonos): how much is paid of the total, and each part */
+.parts {
+  display: grid;
+  gap: 8px;
+}
+.parts__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.parts__head h2 {
+  margin: 0;
+}
+.parts__sum {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, inherit);
+}
+.parts__sum b {
+  color: var(--text, inherit);
+}
+.parts__bar {
+  block-size: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.parts__bar span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--ok);
+  transition: inline-size var(--dur, 0.3s) var(--ease-out, ease-out);
+}
+.parts > .hint {
+  margin: 0;
+}
+.parts__list {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.parts__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.parts__row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.parts__main {
+  display: grid;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.parts__main .hint {
+  overflow-wrap: anywhere;
+}
+.parts__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.checkout__part {
+  display: grid;
+  gap: 12px;
+}
+.checkout__part h2 {
+  margin: 0;
+}
+.sub-form .rp-lead {
+  margin: -8px 0 0;
+}

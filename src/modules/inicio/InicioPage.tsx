@@ -1,10 +1,12 @@
+import { listApprovedParts } from '../pagar/api'
+import { balanceOf, collectedIn } from '../pagar/parts'
 import { useMemo } from 'react'
 import { Link } from '../../lib/nav'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { useSchool } from '../../lib/school'
-import { daysUntil, formatDate, longDate, monthTitle, santiagoDate, startOfWeek, todayIso } from '../../lib/dates'
+import { daysUntil, formatDate, longDate, monthTitle, startOfWeek, todayIso } from '../../lib/dates'
 import { formatCLP } from '../../lib/money'
 import { hhmm, isoWeekday } from '../../lib/weekdays'
 import { listStudents, studentsKey } from '../alumnos/api'
@@ -45,6 +47,7 @@ function StaffHome() {
   const enrollments = useQuery({ queryKey: enrollmentsKey(schoolId), queryFn: () => listEnrollments(schoolId!), enabled: on })
   const classes = useQuery({ queryKey: classesKey(schoolId), queryFn: () => listClasses(schoolId!), enabled: on })
   const payments = useQuery({ queryKey: paymentsKey(schoolId), queryFn: () => listPayments(schoolId!), enabled: on && isAdmin })
+  const parts = useQuery({ queryKey: ['payment-parts-month', schoolId, today.slice(0, 7)], queryFn: () => listApprovedParts(schoolId!, `${today.slice(0, 7)}-01`), enabled: on && isAdmin })
   const attendance = useQuery({ queryKey: ['attendance-week', schoolId, weekStart], queryFn: () => weekAttendance(schoolId!, weekStart), enabled: on })
 
   const d = useMemo(() => {
@@ -57,7 +60,7 @@ function StaffHome() {
       .sort((a, b) => a.s.start_time.localeCompare(b.s.start_time))
     const pays = payments.data ?? []
     const month = today.slice(0, 7)
-    const paidMonth = pays.filter((p) => p.status === 'pagado' && p.paid_at && santiagoDate(p.paid_at).slice(0, 7) === month)
+    const got = collectedIn(month, pays, parts.data ?? [])
     const pending = pays.filter((p) => p.status === 'pendiente')
     return {
       activeStudents: st.filter((s) => s.active).length,
@@ -66,11 +69,11 @@ function StaffHome() {
       expiring: en.filter((e) => e.phase === 'por_vencer').sort((a, b) => (a.ends_at ?? '').localeCompare(b.ends_at ?? '')),
       expired: en.filter((e) => e.phase === 'vencida').length,
       todays,
-      collected: paidMonth.reduce((a, p) => a + p.amount, 0),
-      pendingAmount: pending.reduce((a, p) => a + p.amount, 0),
+      collected: got.total,
+      pendingAmount: pending.reduce((a, p) => a + balanceOf(p), 0),
       pendingCount: pending.length,
     }
-  }, [students.data, enrollments.data, classes.data, payments.data, today])
+  }, [students.data, enrollments.data, classes.data, payments.data, parts.data, today])
 
   return (
     <div className={`bento${isAdmin ? ' bento--4' : ''}`}>

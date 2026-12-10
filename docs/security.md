@@ -179,3 +179,10 @@ aunque la funcionalidad esté lista.
 - En el navegador, antes de subir: extensión en la lista blanca, tipo deducido de la extensión y primeros bytes que coinciden (OWASP File Upload).
 - Consentimientos firmados: no se copian al bucket. La carpeta fija se arma desde `consent_signatures` (RLS existente: solo admins/dueño de la escuela, el firmante y el alumno) y cada PDF se genera en el navegador (`src/modules/nube/pdf.ts`, sin dependencias). No hay forma de renombrarlos, moverlos ni borrarlos.
 - Tests: `scripts/db/cloud.check.mjs` (63 checks).
+
+## Partial payments / abonos (2026-12-10, migration 20261210000001)
+- `payments.paid_amount` = sum of the approved parts (`payment_submissions` with status `aprobada`). Only the DB writes it: `payments_paid_amount_guard` forces 0 on insert and refuses any change outside the parts trigger (`pg_trigger_depth() < 2`); check `0 ≤ paid_amount ≤ amount` (an admin cannot lower the amount below what was paid).
+- `submit_payment(p_payment_id, p_method, p_reference, p_amount)` (security definer, `authenticated` only; replaces the 3-argument version): only the student's own payments (`my_student_ids()`), only pending, only transfer/cash, `0 < amount ≤ balance`, one review at a time.
+- `register_payment_part(...)` (security definer, `authenticated` only): only the school's admins/owner (`has_school_role admin`), pending payments, transfer/cash, `0 < amount ≤ balance`, not while a student report is in review; audited as `payment_part`; row marked `by_school`.
+- `decide_payment_submission` approves a part (re-checks the balance); the `payment_submissions_apply` trigger (security definer, no grants) updates `paid_amount` and pays the payment when the parts reach its amount, so paid_at, plan activation and the ✓/✓✓ logic stay in the existing triggers.
+- Clients still cannot insert/update `payment_submissions` (no write policies). Check: `scripts/db/partial_payments.check.mjs`.

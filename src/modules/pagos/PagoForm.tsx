@@ -10,6 +10,10 @@ import { listStudents, studentsKey } from '../alumnos/api'
 import { listStudentEnrollments, phaseOf } from '../matriculas/api'
 import { CodeField } from '../descuentos/CodeField'
 import { redeemOnPayment, removeFromPayment, valueLabel } from '../descuentos/api'
+import { partsKey, registerPart } from '../pagar/api'
+import { balanceOf, parsePart } from '../pagar/parts'
+import { PartsList } from '../pagar/PartsList'
+import { RegisterPartDialog } from './RegisterPart'
 import {
 
   attachReceipt, createPayment, deletePayment, emailReceipt, getPayment, kindLabel, methodLabel, paymentsKey, receiptUrl, statusLabel, updatePayment, uploadReceipt,
@@ -20,7 +24,9 @@ import {
 const BACK = '/app/contabilidad#pagos'
 
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-const methods: PaymentMethod[] = ['transferencia', 'efectivo', 'tarjeta', 'otro']
+// Payments are made by transfer and/or cash (a payment can mix both through its parts).
+const methods: PaymentMethod[] = ['transferencia', 'efectivo']
+type NewStatus = PaymentStatus | 'abono'
 const kinds: PaymentKind[] = ['plan', 'matricula', 'otro']
 
 /** /pagos/nuevo (optionally ?alumno=<id>) and /pagos/:id */
@@ -52,7 +58,8 @@ function NuevoPago() {
   const [concept, setConcept] = useState('')
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState<PaymentMethod>('transferencia')
-  const [status, setStatus] = useState<PaymentStatus>(isAdmin ? 'pagado' : 'pendiente')
+  const [status, setStatus] = useState<NewStatus>(isAdmin ? 'pagado' : 'pendiente')
+  const [partText, setPartText] = useState('')
   const [due, setDue] = useState('')
   const [notes, setNotes] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -89,18 +96,26 @@ function NuevoPago() {
       if (!studentId) throw new Error('Elige un alumno.')
       if (!concept.trim()) throw new Error('Escribe el concepto del pago.')
       if (n === null || Number.isNaN(n) || n <= 0) throw new Error('Monto inválido: usa pesos enteros mayores a 0.')
+      const first = isAdmin && status === 'abono' ? parsePart(partText, n - 1) : null
+      if (first?.error) throw new Error(first.error === `No puede superar el saldo de ${formatCLP(n - 1)}.` ? 'El abono debe ser menor que el monto del pago (si pagó todo, elige Pagado).' : first.error)
       // Upload first (under the future payment id), then create the payment already linked to the file.
       const id = crypto.randomUUID()
       const receipt_path = file ? await uploadReceipt(schoolId!, id, file) : null
-      return createPayment(schoolId!, {
+      const created = await createPayment(schoolId!, {
         id, receipt_path, student_id: studentId, enrollment_id: kind === 'plan' ? enrollmentId || null : null, kind, concept: concept.trim(), amount: n, method,
-        status: isAdmin ? status : 'pendiente', due_date: due || null, notes: notes.trim() || null,
+        status: isAdmin && status !== 'abono' ? status : 'pendiente', due_date: due || null, notes: notes.trim() || null,
       })
+      if (first?.amount) {
+        try { await registerPart(created.id, first.amount, method as 'transferencia' | 'efectivo', '') } catch (e) {
+          throw new Error(`El pago quedó registrado como pendiente, pero no se pudo guardar el abono: ${(e as Error).message} Ábrelo y usa Registrar abono.`)
+        }
+      }
+      return { p: created, part: first?.amount ?? 0 }
     },
-    onSuccess: (p) => {
+    onSuccess: ({ p, part }) => {
       qc.invalidateQueries({ queryKey: paymentsKey(schoolId) })
       qc.invalidateQueries({ queryKey: ['student-payments', p.student_id] })
-      navigate(BACK, { replace: true, state: { flash: 'Pago registrado.' } })
+      navigate(BACK, { replace: true, state: { flash: part ? `Pago registrado con un abono de ${formatCLP(part)}: falta ${formatCLP(p.amount - part)}.` : 'Pago registrado.' } })
     },
     onError: (e: Error) => setError(e.message),
   })
@@ -174,7 +189,7 @@ function NuevoPago() {
         </div>
         <div className="field">
           <span className="field__label" id="pg-method">Medio de pago</span>
-          <div className="segmented segmented--wrap" role="group" aria-labelledby="pg-method">
+          <div className="segmented" role="group" aria-labelledby="pg-method">
             {methods.map((m) => <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)}>{methodLabel[m]}</button>)}
           </div>
         </div>
@@ -183,8 +198,18 @@ function NuevoPago() {
             <span className="field__label" id="pg-status">Estado</span>
             <div className="segmented" role="group" aria-labelledby="pg-status">
               <button type="button" aria-pressed={status === 'pagado'} onClick={() => setStatus('pagado')}>Pagado</button>
+              <button type="button" aria-pressed={status === 'abono'} onClick={() => setStatus('abono')}>Abono parcial</button>
               <button type="button" aria-pressed={status === 'pendiente'} onClick={() => setStatus('pendiente')}>Pendiente</button>
             </div>
+            {status === 'abono' && <span className="hint">Pagó una parte: registra cuánto recibiste y el resto queda pendiente.</span>}
+          </div>
+        )}
+        {isAdmin && status === 'abono' && (
+          <div className="field">
+            <label htmlFor="pg-part">Monto recibido (CLP) *</label>
+            <input id="pg-part" className="input" inputMode="numeric" value={partText} onChange={(e) => setPartText(e.target.value)}
+              onBlur={() => { const n = parseCLP(partText); if (n !== null && !Number.isNaN(n)) setPartText(formatCLP(n)) }} placeholder="$10.000" />
+            <span className="hint">Con el medio de pago de arriba. Después puedes registrar más abonos desde el pago.</span>
           </div>
         )}
         <div className="field">
@@ -200,7 +225,7 @@ function NuevoPago() {
 
       {error && <p className="alert" role="alert">{error}</p>}
       <div className="form-actions">
-        <button className="btn" type="submit" disabled={save.isPending}>{save.isPending ? 'Guardando…' : 'Registrar pago'}</button>
+        <button className="btn" type="submit" disabled={save.isPending}>{save.isPending ? 'Guardando…' : status === 'abono' && isAdmin ? 'Registrar pago y abono' : 'Registrar pago'}</button>
         <Link className="btn btn--ghost" to={BACK}>Cancelar</Link>
       </div>
     </form>
@@ -215,11 +240,15 @@ function PagoDetalle({ p }: { p: PaymentRow }) {
   const navigate = useNavigate()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [partOpen, setPartOpen] = useState(false)
+  const balance = balanceOf(p)
+  const partial = p.paid_amount > 0
 
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: paymentsKey(schoolId) })
     await qc.invalidateQueries({ queryKey: ['payment', p.id] })
     await qc.invalidateQueries({ queryKey: ['student-payments', p.student_id] })
+    await qc.invalidateQueries({ queryKey: partsKey(p.id) })
   }
   const setStatus = useMutation({
     mutationFn: ({ status }: { status: PaymentStatus; label: string }) => updatePayment(p.id, { status }),
@@ -260,13 +289,13 @@ function PagoDetalle({ p }: { p: PaymentRow }) {
       <header className="page-head">
         <Link className="link-btn back-link" to={BACK}><Icon name="back" size={16} /> Pagos</Link>
         <h1>{formatCLP(p.amount)}</h1>
-        <p className="hint"><span className={`tag tag--pay-${p.status}`}>{statusLabel[p.status]}</span> {p.concept}</p>
+        <p className="hint"><span className={`tag tag--pay-${p.status}`}>{partial && p.status === 'pendiente' ? `Falta ${formatCLP(balance)}` : statusLabel[p.status]}</span> {p.concept}</p>
       </header>
 
       <section className="card form-section">
         <dl className="facts">
           <div><dt>Alumno</dt><dd>{p.student ? <Link to={`/app/alumnos/${p.student.id}`}>{p.student.full_name}</Link> : '—'}</dd></div>
-          <div><dt>Medio</dt><dd>{methodLabel[p.method]}</dd></div>
+          {!partial && <div><dt>Medio</dt><dd>{methodLabel[p.method]}</dd></div>}
           <div><dt>Registrado</dt><dd>{formatDate(santiagoDate(p.created_at))}</dd></div>
           <div><dt>Pagado</dt><dd>{p.paid_at ? formatDate(santiagoDate(p.paid_at)) : '—'}</dd></div>
           {p.due_date && <div><dt>Vence</dt><dd>{formatDate(p.due_date)}</dd></div>}
@@ -275,6 +304,8 @@ function PagoDetalle({ p }: { p: PaymentRow }) {
           {p.notes && <div className="facts__wide"><dt>Notas</dt><dd>{p.notes}</dd></div>}
         </dl>
       </section>
+
+      {partial && <PartsList paymentId={p.id} amount={p.amount} paid={p.paid_amount} staff />}
 
       {(p.status === 'pendiente' || (p.status === 'pagado' && p.amount === 0)) && (p.discount_amount === 0 ? p.status === 'pendiente' : isAdmin) && (
         <section className="card form-section">
@@ -307,8 +338,13 @@ function PagoDetalle({ p }: { p: PaymentRow }) {
         <section className="card form-section">
           <h2>Acciones</h2>
           <div className="form-actions">
+            {p.status === 'pendiente' && (
+              <button type="button" className="btn" onClick={() => { setMsg(null); setPartOpen(true) }}><Icon name="wallet" size={16} /> Registrar abono</button>
+            )}
             {p.status !== 'pagado' && p.status !== 'reembolsado' && (
-              <button type="button" className="btn" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ status: 'pagado', label: 'Pago confirmado.' })}>Confirmar pago</button>
+              <button type="button" className={partial || p.status === 'pendiente' ? 'btn btn--ghost' : 'btn'} disabled={setStatus.isPending} onClick={() => setStatus.mutate({ status: 'pagado', label: 'Pago confirmado.' })}>
+                {partial ? `Confirmar pago completo (falta ${formatCLP(balance)})` : 'Confirmar pago completo'}
+              </button>
             )}
             {p.status === 'pendiente' && (
               <button type="button" className="btn btn--ghost" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ status: 'fallido', label: 'Marcado como fallido.' })}>Marcar fallido</button>
@@ -340,6 +376,10 @@ function PagoDetalle({ p }: { p: PaymentRow }) {
         </section>
       )}
       {!isAdmin && p.status === 'pendiente' && <p className="hint">Un administrador debe confirmar este pago.</p>}
+      {isAdmin && (
+        <RegisterPartDialog open={partOpen} paymentId={p.id} balance={balance} onClose={() => setPartOpen(false)}
+          onDone={async (text) => { setPartOpen(false); setMsg({ ok: true, text }); await refresh() }} />
+      )}
 
       {msg && <p className={`alert${msg.ok ? ' alert--ok' : ''}`} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
     </div>

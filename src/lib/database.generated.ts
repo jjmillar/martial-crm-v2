@@ -1609,6 +1609,7 @@ export type Database = {
       payment_submissions: {
         Row: {
           amount: number;
+          by_school: boolean;
           created_at: string;
           decided_at: string | null;
           decided_by: string | null;
@@ -1625,6 +1626,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           amount: number;
+          by_school?: boolean;
           created_at?: string;
           decided_at?: string | null;
           decided_by?: string | null;
@@ -1640,6 +1642,7 @@ export type Database = {
         };
         Update: {
           amount?: number;
+          by_school?: boolean;
           created_at?: string;
           decided_at?: string | null;
           decided_by?: string | null;
@@ -1693,6 +1696,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["payment_kind"];
           method: Database["public"]["Enums"]["payment_method"];
           notes: string | null;
+          paid_amount: number;
           paid_at: string | null;
           receipt_path: string | null;
           renews_enrollment: boolean;
@@ -1717,6 +1721,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["payment_kind"];
           method?: Database["public"]["Enums"]["payment_method"];
           notes?: string | null;
+          paid_amount?: number;
           paid_at?: string | null;
           receipt_path?: string | null;
           renews_enrollment?: boolean;
@@ -1740,6 +1745,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["payment_kind"];
           method?: Database["public"]["Enums"]["payment_method"];
           notes?: string | null;
+          paid_amount?: number;
           paid_at?: string | null;
           receipt_path?: string | null;
           renews_enrollment?: boolean;
@@ -3966,6 +3972,15 @@ export type Database = {
         Returns: string;
       };
       register_owner: { Args: { p_user_id: string }; Returns: undefined };
+      register_payment_part: {
+        Args: {
+          p_amount: number;
+          p_method: Database["public"]["Enums"]["payment_method"];
+          p_payment_id: string;
+          p_reference?: string;
+        };
+        Returns: string;
+      };
       remove_discount: { Args: { p_payment_id: string }; Returns: undefined };
       remove_enrollment_discount: {
         Args: { p_enrollment_id: string };
@@ -4163,6 +4178,7 @@ export type Database = {
       };
       submit_payment: {
         Args: {
+          p_amount?: number;
           p_method: Database["public"]["Enums"]["payment_method"];
           p_payment_id: string;
           p_reference?: string;
