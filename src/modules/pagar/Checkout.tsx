@@ -15,11 +15,11 @@ import { Toggle } from '../../ui/Toggle'
 import { CodeField } from '../descuentos/CodeField'
 import { redeemOnPayment } from '../descuentos/api'
 
-type Method = PayMethod | 'tarjeta'
+// Payments are by transfer and/or cash: a payment can be paid in parts, each with its own method.
+type Method = PayMethod
 const methods: { id: Method; label: string; hint: string; enabled: boolean }[] = [
   { id: 'transferencia', label: 'Transferencia bancaria', hint: 'Transfiere y avisa: la escuela confirma tu pago.', enabled: true },
   { id: 'efectivo', label: 'Efectivo', hint: 'Pagaste en la escuela: avisa y la escuela lo confirma.', enabled: true },
-  { id: 'tarjeta', label: 'Tarjeta de débito o crédito', hint: 'Próximamente', enabled: false },
 ]
 
 type Pay = { id: string; concept: string; amount: number; paid_amount: number; due_date: string | null; status: string; school_id: string; discount_amount: number; discount_code: string | null }
@@ -176,7 +176,7 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
               {methods.map((m) => (
                 <label key={m.id} className={`checkout__method${method === m.id ? ' is-on' : ''}${m.enabled ? '' : ' is-off'}`}>
                   <input type="radio" name="method" value={m.id} checked={method === m.id} disabled={!m.enabled} onChange={() => { setMethod(m.id); setReference('') }} />
-                  <Icon name={m.id === 'transferencia' ? 'bank' : m.id === 'efectivo' ? 'wallet' : 'lock'} size={20} />
+                  <Icon name={m.id === 'transferencia' ? 'bank' : 'wallet'} size={20} />
                   <span><strong>{m.label}</strong><span className="hint">{m.hint}</span></span>
                 </label>
               ))}
@@ -205,7 +205,7 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
             transfer ? (
               <section className="card form-section" aria-labelledby="ck-transfer">
                 <TransferData t={transfer} amount={toPay} concept={p.concept}>
-                  <p className="hint">Transfiere <b>{formatCLP(toPay)}</b> a esta cuenta y después presiona <b>Ya pagué</b>.</p>
+                  <p className="hint">Transfiere {toPay > 0 ? <b>{formatCLP(toPay)}</b> : 'el monto del abono'} a esta cuenta y después presiona <b>Ya pagué</b>.</p>
                 </TransferData>
               </section>
             ) : (
@@ -216,7 +216,7 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
           {method === 'efectivo' && (
             <section className="card form-section" aria-labelledby="ck-cash">
               <h2 id="ck-cash">Pago en efectivo</h2>
-              <p className="hint">Paga <b>{formatCLP(toPay)}</b> en la escuela y presiona <b>Ya pagué</b>: un administrador lo confirma.</p>
+              <p className="hint">Paga {toPay > 0 ? <b>{formatCLP(toPay)}</b> : 'el monto del abono'} en la escuela y presiona <b>Ya pagué</b>: un administrador lo confirma.</p>
               <div className="field">
                 <label htmlFor="ck-cash-ref">¿A quién le pagaste? (opcional)</label>
                 <input id="ck-cash-ref" className="input" maxLength={120} value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Ej: al profe Juan, el martes" />
@@ -240,7 +240,7 @@ function PayPanel({ p, last, onClose }: { p: Pay; last: Submission | null; onClo
 export function TransferData({ t, amount, concept, children }: { t: Transfer; amount: number; concept: string; children?: ReactNode }) {
   const rows: [string, string | null][] = [
     ['Banco', t.bank], ['Tipo de cuenta', t.type], ['N° de cuenta', t.number], ['Titular', t.holder], ['RUT', t.rut], ['Correo', t.email],
-    ['Monto', formatCLP(amount)], ['Comentario', concept],
+    ['Monto', amount > 0 ? formatCLP(amount) : null], ['Comentario', concept],
   ]
   const [copied, setCopied] = useState<string | null>(null)
   const copy = async (label: string, value: string) => {

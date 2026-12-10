@@ -22,7 +22,8 @@ export function PaymentHistory({ payments, reports = [], staff = false, doubleId
   const entries = useMemo<Entry[]>(() => [
     ...payments.filter((p) => p.status === 'pagado' || p.status === 'reembolsado')
       .map((p) => ({ kind: 'payment' as const, at: p.paid_at ?? p.updated_at ?? p.created_at, p })),
-    ...reports.filter((s) => s.status !== 'aprobada') // approved ones show as the paid payment
+    // approved ones show as the paid payment; parts (abonos) of a payment still pending show on their own
+    ...reports.filter((s) => s.status !== 'aprobada' || !payments.some((p) => p.id === s.payment_id && p.status !== 'pendiente'))
       .map((s) => ({ kind: 'report' as const, at: s.decided_at ?? s.created_at, s, concept: s.concept })),
   ].sort((a, b) => b.at.localeCompare(a.at)), [payments, reports])
 
@@ -55,9 +56,11 @@ export function PaymentHistory({ payments, reports = [], staff = false, doubleId
                 <Row
                   to={null}
                   title={e.concept}
-                  detail={[`${e.s.method === 'efectivo' ? 'Pago en efectivo' : 'Transferencia'} informado el ${formatDate(santiagoDate(e.s.created_at))}`, e.s.status === 'rechazada' && e.s.reject_reason ? `Motivo: ${e.s.reject_reason}` : null].filter(Boolean).join(' · ')}
+                  detail={e.s.status === 'aprobada'
+                    ? `Abono en ${e.s.method === 'efectivo' ? 'efectivo' : 'transferencia'} · ${formatDate(santiagoDate(e.s.decided_at ?? e.s.created_at))}`
+                    : [`${e.s.method === 'efectivo' ? 'Pago en efectivo' : 'Transferencia'} informado el ${formatDate(santiagoDate(e.s.created_at))}`, e.s.status === 'rechazada' && e.s.reject_reason ? `Motivo: ${e.s.reject_reason}` : null].filter(Boolean).join(' · ')}
                   amount={e.s.amount}
-                  tag={e.s.status === 'pendiente' ? <span className="tag tag--review">Por confirmar</span> : <span className="tag tag--pay-fallido">Rechazado</span>}
+                  tag={e.s.status === 'aprobada' ? <span className="tag tag--pay-pagado">Abono</span> : e.s.status === 'pendiente' ? <span className="tag tag--review">Por confirmar</span> : <span className="tag tag--pay-fallido">Rechazado</span>}
                 />
               </li>
             ))}

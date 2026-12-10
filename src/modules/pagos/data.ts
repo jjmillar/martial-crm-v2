@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { useSchool } from '../../lib/school'
-import { santiagoDate, todayIso } from '../../lib/dates'
+import { todayIso } from '../../lib/dates'
 import type { PaymentStatus } from '../../lib/database.types'
-import { latestSubmissions, submissionsKey } from '../pagar/api'
+import { latestSubmissions, listApprovedParts, submissionsKey } from '../pagar/api'
+import { balanceOf, collectedIn } from '../pagar/parts'
 import { listPayments, paymentsKey, type PaymentRow } from './api'
 
 export type PayFilter = PaymentStatus | 'todos'
@@ -24,18 +25,20 @@ export function useSchoolPayments() {
   const q = useQuery({ queryKey: paymentsKey(schoolId), queryFn: () => listPayments(schoolId!), enabled: Boolean(schoolId) && feesReady })
   // Transfers students reported from the payment gateway, waiting for the CEO.
   const subs = useQuery({ queryKey: submissionsKey(`school:${schoolId}`), queryFn: () => latestSubmissions({ schoolId }), enabled: Boolean(schoolId) })
-  return { q, subs }
+  // Parts (abonos) confirmed this month, for "Recaudado".
+  const month = todayIso().slice(0, 7)
+  const parts = useQuery({ queryKey: ['payment-parts-month', schoolId, month], queryFn: () => listApprovedParts(schoolId!, `${month}-01`), enabled: Boolean(schoolId) && isAdmin })
+  return { q, subs, parts }
 }
 
-/** This month's collected total and what is still pending, for the summary. */
-export function paymentStats(all: PaymentRow[]) {
-  const thisMonth = todayIso().slice(0, 7)
-  const paidMonth = all.filter((p) => p.status === 'pagado' && p.paid_at && santiagoDate(p.paid_at).slice(0, 7) === thisMonth)
+/** This month's collected total (parts count on the day they were confirmed) and what is still owed, for the summary. */
+export function paymentStats(all: PaymentRow[], parts: Parameters<typeof collectedIn>[2] = []) {
+  const got = collectedIn(todayIso().slice(0, 7), all, parts)
   const pending = all.filter((p) => p.status === 'pendiente')
   return {
-    collected: paidMonth.reduce((a, p) => a + p.amount, 0),
-    collectedCount: paidMonth.length,
-    pending: pending.reduce((a, p) => a + p.amount, 0),
+    collected: got.total,
+    collectedCount: got.count,
+    pending: pending.reduce((a, p) => a + balanceOf(p), 0),
     pendingCount: pending.length,
   }
 }

@@ -35,8 +35,8 @@ export function Exportar({ schoolId, schoolName }: { schoolId: string; schoolNam
       } else if (kind === 'pagos') {
         const rows = await listPayments(schoolId)
         downloadCsv(file(kind), toCsv(
-          ['Alumno', 'Concepto', 'Monto', 'Medio', 'Estado', 'Registrado', 'Pagado', 'Vence', 'Comprobante', 'Notas'],
-          rows.map((p) => [p.student?.full_name, p.concept, p.amount, methodLabel[p.method], statusLabel[p.status], formatDate(santiagoDate(p.created_at)), p.paid_at ? formatDate(santiagoDate(p.paid_at)) : '', formatDate(p.due_date), Boolean(p.receipt_path), p.notes]),
+          ['Alumno', 'Concepto', 'Monto', 'Abonado', 'Medio', 'Estado', 'Registrado', 'Pagado', 'Vence', 'Comprobante', 'Notas'],
+          rows.map((p) => [p.student?.full_name, p.concept, p.amount, p.status === 'pagado' ? p.amount : p.paid_amount, methodLabel[p.method], statusLabel[p.status], formatDate(santiagoDate(p.created_at)), p.paid_at ? formatDate(santiagoDate(p.paid_at)) : '', formatDate(p.due_date), Boolean(p.receipt_path), p.notes]),
         ))
       } else {
         const { data, error: e } = await supabase

@@ -38,7 +38,7 @@ export function ContabilidadPage() {
   const location = useLocation()
   const schoolId = activeSchool?.id
   const isAdmin = role === 'admin' || role === 'ceo'
-  const { q: pays } = useSchoolPayments()
+  const { q: pays, parts } = useSchoolPayments()
   const { q: enrolls, withPhase } = useSchoolEnrollments()
   const plans = useQuery({ queryKey: plansKey(schoolId), queryFn: () => listPlans(schoolId!), enabled: Boolean(schoolId) })
   const codes = useQuery({ queryKey: codesKey(schoolId), queryFn: () => listCodes(schoolId!), enabled: Boolean(schoolId) && isAdmin })
@@ -54,7 +54,7 @@ export function ContabilidadPage() {
 
   if (!activeSchool) return <p className="page-note">Selecciona una escuela para ver su contabilidad.</p>
 
-  const st = pays.data ? paymentStats(pays.data) : null
+  const st = pays.data ? paymentStats(pays.data, parts.data) : null
   const current = countPhase(withPhase, 'vigentes')
   const expiring = countPhase(withPhase, 'por_vencer')
   const expired = countPhase(withPhase, 'vencida')
@@ -75,7 +75,7 @@ export function ContabilidadPage() {
 
       <section className="conta-kpis" aria-label={`Resumen de ${monthTitle(todayIso())}`}>
         <Kpi icon="wallet" label={`Recaudado · ${monthTitle(todayIso())}`} value={st ? formatCLP(st.collected) : '—'}
-          hint={st ? plural(st.collectedCount, 'pago confirmado', 'pagos confirmados') : loading}
+          hint={st ? plural(st.collectedCount, 'pago recibido', 'pagos recibidos') : loading}
           onClick={() => { setPayFilter('pagado'); openSection('pagos') }} />
         <Kpi icon="clock" label="Por cobrar" value={st ? formatCLP(st.pending) : '—'} tone={st?.pendingCount ? 'warn' : undefined}
           hint={st ? plural(st.pendingCount, 'pago pendiente', 'pagos pendientes') : loading}

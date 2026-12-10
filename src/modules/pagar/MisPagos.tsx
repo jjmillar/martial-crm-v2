@@ -23,7 +23,8 @@ export function MisPagos() {
   const owed = all.filter((p) => p.status === 'pendiente')
   const [paying, setPaying] = useState<string | null>(null)
   const [payOpen, setPayOpen] = useState(false)
-  const total = owed.filter((p) => subs.data?.get(p.id)?.status !== 'pendiente').reduce((n, p) => n + p.amount, 0)
+  // What is still owed: each balance, minus a part the school is reviewing.
+  const total = owed.reduce((n, p) => { const s = subs.data?.get(p.id); return n + p.amount - p.paid_amount - (s?.status === 'pendiente' ? s.amount : 0) }, 0)
 
   return (
     <div className="pagos my-pays-page">
@@ -62,8 +63,9 @@ export function MisPagos() {
                       </div>
                       <div className="pay-card__row">
                         <h3 className="plan-card__name">{p.concept}</h3>
-                        <p className="plan-card__price">{formatCLP(p.amount)}</p>
+                        <p className="plan-card__price">{formatCLP(p.amount - p.paid_amount)}</p>
                       </div>
+                      {p.paid_amount > 0 && <p className="pay-card__disc">Abonaste {formatCLP(p.paid_amount)} de {formatCLP(p.amount)}</p>}
                       {p.discount_amount > 0 && <p className="pay-card__disc"><Icon name="tag" size={14} /> {p.discount_code}: −{formatCLP(p.discount_amount)}</p>}
                       {rejected && <p className="pay-card__note">{s?.reject_reason ? `Motivo: ${s.reject_reason}` : 'La escuela no pudo confirmar tu transferencia.'}</p>}
                       <div className="pay-card__action">

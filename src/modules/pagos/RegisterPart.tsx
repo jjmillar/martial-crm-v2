@@ -45,12 +45,12 @@ function Form({ paymentId, balance, onClose, onDone }: { paymentId: string; bala
   const submit = (ev: FormEvent) => { ev.preventDefault(); if (part.amount) save.mutate() }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form className="sub-form" onSubmit={submit} noValidate>
       <div className="modal__head">
         <h2 className="modal__title" id="rp-title">Registrar abono</h2>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar"><Icon name="close" /></button>
       </div>
-      <p className="hint">Falta {formatCLP(balance)}. El abono queda confirmado al guardarlo; lo que falte sigue pendiente.</p>
+      <p className="hint rp-lead">Falta {formatCLP(balance)}. El abono queda confirmado al guardarlo; lo que falte sigue pendiente.</p>
       <div className="field">
         <label htmlFor="rp-amount">Monto del abono (CLP)</label>
         <input id="rp-amount" className="input" inputMode="numeric" autoComplete="off" value={text} aria-invalid={Boolean(showErr)} aria-describedby="rp-amount-hint"

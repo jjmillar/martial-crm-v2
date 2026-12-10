@@ -281,7 +281,7 @@ function SchoolHome({ setAll }: { setAll: (v: boolean) => void }) {
           <ul className="mini-list">
             {pay.data!.map((x) => (
               <li key={x.id}>
-                <span>{x.concept}</span><b>{formatCLP(x.amount)}</b>
+                <span>{x.concept}{x.paid_amount > 0 && <span className="hint"> · falta</span>}</span><b>{formatCLP(x.amount - x.paid_amount)}</b>
                 {subs.data?.get(x.id)?.status === 'pendiente'
                   ? <span className="tag tag--review">Por confirmar</span>
                   : <button type="button" className="link-btn" onClick={() => { setPaying(x.id); setPayOpen(true) }}>Pagar</button>}

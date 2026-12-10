@@ -19,10 +19,11 @@ Branch: `pagos-parciales` (one commit per task, PR + Netlify deploy preview; DB 
   - UI: impeccable (craft-floor)
 - [x] **T3 School.** Payment detail parts + "Registrar abono" pop-up; Registrar pago with a first part; methods only transfer/cash; Aprobaciones label.
   - UI: impeccable (craft-floor)
-- [ ] **T4 Totals + docs.** Balance in Inicio/Contabilidad/Mis pagos/portal/lists; "Recaudado" by parts; help content; docs/security.md; QA screenshots.
+- [x] **T4 Totals + docs.** Balance in Inicio/Contabilidad/Mis pagos/portal/lists; "Recaudado" by parts; help content; docs/security.md; QA screenshots.
 
 ## Log
 - 2026-12-10 literal request: "quiero que agregues la opcion de pago parcial cuando alguien quiera pagar y paga cierto monto y desues paga otro. Además que las opciones de pago sean transferencia y/o efectivo."
 - T1: partial_payments.check.mjs written first, RED observed (column "paid_amount" does not exist); then 39/39 GREEN. Full test:db 39 files green (payment_gateway, discounts, contract_plan unchanged).
 - T2: parts.test.ts written first, RED observed (module ./parts missing); then 10/10 GREEN. Checkout: "¿Cuánto pagas ahora?" with the toggle "Pagar solo una parte", amount validated inline; summary shows the balance; PartsList (bar + parts). Types for the new columns/RPCs added by hand until the post-push regen.
 - T3: RegisterPart.test.tsx written first, RED observed (module ./RegisterPart missing); then 5/5 GREEN. Payment detail: parts list + "Registrar abono" pop-up + "Confirmar pago completo (falta $X)"; Registrar pago: methods only Transferencia/Efectivo, state "Abono parcial" with the amount received; Tareas labels parts "Abono" with total and balance. vitest 150/150.
+- T4: balance everywhere (Inicio, Contabilidad, Mis pagos, portal, payments list, CSV "Abonado"); "Recaudado" = collectedIn (parts by confirmation day + the rest of payments marked paid directly). Help steps + 2 FAQs; docs/security.md section. Mocked Playwright QA (scratchpad qa-abonos.mjs) 72/72 at 390/1440, light/dark, no console errors. Fixed after the shots: the "Tarjeta (próximamente)" option removed from Pagar (only transfer/cash), no "$0" while the part amount is invalid, dialog spacing like sibling dialogs (sub-form). Pending the user's OK: db push, types regen, advisors, merge.

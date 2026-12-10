@@ -67,7 +67,7 @@ export async function myEnrollments(studentId: string): Promise<MyEnrollment[]> 
 export async function myPendingPayments(studentId: string) {
   const { data, error } = await supabase
     .from('payments')
-    .select('id, concept, amount, due_date')
+    .select('id, concept, amount, paid_amount, due_date')
     .eq('student_id', studentId)
     .eq('status', 'pendiente')
     .order('due_date', { ascending: true })

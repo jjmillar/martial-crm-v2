@@ -82,13 +82,13 @@ export function PagosSection({ filter, setFilter }: { filter: Filter; setFilter:
             <Link className="card student-row" to={`/app/pagos/${p.id}`}>
               <span className="student-row__main">
                 <strong>{p.student?.full_name ?? 'Alumno'}</strong>
-                <span className="hint">{p.concept} · {methodLabel[p.method]} · {formatDate(santiagoDate(p.paid_at ?? p.created_at))}{p.receipt_path ? ' · 📎' : ''}</span>
+                <span className="hint">{p.concept} · {p.status === 'pendiente' && p.paid_amount > 0 ? `abonado ${formatCLP(p.paid_amount)} de ${formatCLP(p.amount)}` : methodLabel[p.method]} · {formatDate(santiagoDate(p.paid_at ?? p.created_at))}{p.receipt_path ? ' · 📎' : ''}</span>
               </span>
               {p.kind === 'matricula' && <span className="tag">Matrícula</span>}
-              <span className="pay-amount">{formatCLP(p.amount)}</span>
+              <span className="pay-amount">{formatCLP(p.status === 'pendiente' ? p.amount - p.paid_amount : p.amount)}</span>
               {p.status === 'pendiente' && subs.data?.get(p.id)?.status === 'pendiente'
                 ? <span className="tag tag--review">Por confirmar</span>
-                : p.status === 'pagado' ? <PaidTag double={subs.data?.get(p.id)?.status === 'aprobada'} />
+                : p.status === 'pagado' ? <PaidTag double={doubleChecked(subs.data).has(p.id)} />
                 : <span className={`tag tag--pay-${p.status}`}>{statusLabel[p.status]}</span>}
             </Link>
           </li>

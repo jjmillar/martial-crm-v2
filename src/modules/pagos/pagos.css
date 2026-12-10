@@ -899,3 +899,6 @@
 .checkout__part h2 {
   margin: 0;
 }
+.sub-form .rp-lead {
+  margin: -8px 0 0;
+}
