@@ -10,7 +10,7 @@ import type { SchoolRole } from '../../lib/database.types'
 import { Icon } from '../../ui/Icon'
 import { listPending, pendingKey, type Req } from './api'
 import { byGuardian, pendingCheckIns, pendingCheckInsKey, reviewAttendance, type PendingCheckIn } from '../asistencia/api'
-import { decideSubmission, listReviews, reviewsKey, type Review } from '../pagar/api'
+import { decideSubmission, isPart, listReviews, reviewsKey, type Review } from '../pagar/api'
 import { decideChild, pendingChildren, pendingChildrenKey, type PendingChild } from '../portal/guardian'
 import { decideAchievement, medalOf, pendingAchievements, pendingAchievementsKey, type PendingAchievement } from '../artes/api'
 import { qrNote } from '../asistencia/qr'
@@ -170,8 +170,8 @@ export function Aprobaciones() {
               return (
                 <li key={`p-${p.id}`} className="appr appr--pay">
                   <span className="appr__main">
-                    <span className="appr__title"><span className="tag appr__kind">Pago</span><strong>{p.student?.full_name ?? 'Alumno'}</strong><b className="appr__amount">{formatCLP(p.amount)}</b></span>
-                    <span className="hint">{p.payment?.concept ?? 'Pago'} · {p.method === 'efectivo' ? 'Efectivo' : 'Transferencia'}{p.reference ? ` · ${p.method === 'efectivo' ? '' : 'Op.: '}${p.reference}` : ''} · {formatDate(santiagoDate(p.created_at))}{multiSchool ? ` · ${schoolName(p.school_id)}` : ''}</span>
+                    <span className="appr__title"><span className="tag appr__kind">{isPart(p) ? 'Abono' : 'Pago'}</span><strong>{p.student?.full_name ?? 'Alumno'}</strong><b className="appr__amount">{formatCLP(p.amount)}</b></span>
+                    <span className="hint">{p.payment?.concept ?? 'Pago'}{p.payment && (isPart(p) || p.payment.paid_amount > 0) ? ` · total ${formatCLP(p.payment.amount)}, falta ${formatCLP(p.payment.amount - p.payment.paid_amount)}` : ''} · {p.method === 'efectivo' ? 'Efectivo' : 'Transferencia'}{p.reference ? ` · ${p.method === 'efectivo' ? '' : 'Op.: '}${p.reference}` : ''} · {formatDate(santiagoDate(p.created_at))}{multiSchool ? ` · ${schoolName(p.school_id)}` : ''}</span>
                   </span>
                   {rejecting === p.id ? (
                     <span className="appr__actions appr__actions--wide">

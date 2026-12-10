@@ -59,11 +59,11 @@ export async function submitPayment(paymentId: string, method: PayMethod, refere
 }
 
 // Admins' review queue ------------------------------------------------------------------------------------------
-export type Review = Submission & { payment: { concept: string; due_date: string | null } | null; student: { full_name: string | null } | null }
+export type Review = Submission & { payment: { concept: string; due_date: string | null; amount: number; paid_amount: number } | null; student: { full_name: string | null } | null }
 export const reviewsKey = ['payment-reviews'] as const
 export async function listReviews(): Promise<Review[]> {
   const { data, error } = await supabase.from('payment_submissions')
-    .select(`${subCols}, payment:payments(concept, due_date), student:students(full_name)`)
+    .select(`${subCols}, payment:payments(concept, due_date, amount, paid_amount), student:students(full_name)`)
     .eq('status', 'pendiente').order('created_at')
   if (error) throw error
   return data as unknown as Review[]
@@ -106,6 +106,9 @@ export async function registerPart(paymentId: string, amount: number, method: Pa
   if (error.message.includes('not pending')) throw new Error('Este pago ya no está pendiente.')
   throw new Error('No se pudo registrar el abono. Intenta de nuevo.')
 }
+/** A report for less than what is still owed is a part (abono). */
+export const isPart = (r: Review) => Boolean(r.payment && r.amount < r.payment.amount - r.payment.paid_amount)
+
 export async function decideSubmission(id: string, approve: boolean, reason?: string): Promise<void> {
   const { error } = await supabase.rpc('decide_payment_submission', { p_id: id, p_approve: approve, p_reason: reason ?? '' })
   if (error) throw new Error(error.message.includes('already decided') ? 'Este pago ya fue revisado.' : 'No se pudo guardar la revisión.')
