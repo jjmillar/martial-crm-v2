@@ -3,6 +3,7 @@ import { squareJpeg } from '../lib/avatars'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
+import { useObjectUrl } from './useObjectUrl'
 
 /** Phones and tablets: the system camera (input capture). Computers: the webcam inside a pop-up. */
 const touchDevice = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
@@ -59,16 +60,6 @@ export function PhotoPicker({ path, name, onChange, preview, hint }: {
   )
 }
 
-function useObjectUrl(b: Blob | null) {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    if (!b) { setUrl(null); return }
-    const u = URL.createObjectURL(b)
-    setUrl(u)
-    return () => URL.revokeObjectURL(u)
-  }, [b])
-  return url
-}
 
 /** Webcam in a pop-up: live square preview, "Tomar foto". The camera turns off as soon as it closes. */
 function Camera({ onShot, onFallback, onClose }: { onShot: (b: Blob) => void; onFallback: () => void; onClose: () => void }) {

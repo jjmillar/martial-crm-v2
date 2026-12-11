@@ -2658,6 +2658,163 @@ export type Database = {
           },
         ];
       };
+      shop_order_items: {
+        Row: {
+          id: string;
+          name: string;
+          order_id: string;
+          product_id: string | null;
+          qty: number;
+          school_id: string;
+          unit_price: number;
+          variant_id: string | null;
+          variant_label: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          name: string;
+          order_id: string;
+          product_id?: string | null;
+          qty: number;
+          school_id: string;
+          unit_price: number;
+          variant_id?: string | null;
+          variant_label?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          order_id?: string;
+          product_id?: string | null;
+          qty?: number;
+          school_id?: string;
+          unit_price?: number;
+          variant_id?: string | null;
+          variant_label?: string;
+        };
+        Relationships: [];
+      };
+      shop_orders: {
+        Row: {
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          delivered_at: string | null;
+          delivered_by: string | null;
+          id: string;
+          payment_id: string;
+          school_id: string;
+          status: Database["public"]["Enums"]["shop_order_status"];
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivered_at?: string | null;
+          delivered_by?: string | null;
+          id?: string;
+          payment_id: string;
+          school_id: string;
+          status?: Database["public"]["Enums"]["shop_order_status"];
+          student_id: string;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivered_at?: string | null;
+          delivered_by?: string | null;
+          id?: string;
+          payment_id?: string;
+          school_id?: string;
+          status?: Database["public"]["Enums"]["shop_order_status"];
+          student_id?: string;
+        };
+        Relationships: [];
+      };
+      shop_products: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          name: string;
+          photo_path: string | null;
+          price: number;
+          school_id: string;
+          sort: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name: string;
+          photo_path?: string | null;
+          price: number;
+          school_id: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          photo_path?: string | null;
+          price?: number;
+          school_id?: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      shop_variants: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          label: string;
+          product_id: string;
+          school_id: string;
+          sort: number;
+          stock: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          label?: string;
+          product_id: string;
+          school_id: string;
+          sort?: number;
+          stock?: number | null;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          label?: string;
+          product_id?: string;
+          school_id?: string;
+          sort?: number;
+          stock?: number | null;
+        };
+        Relationships: [];
+      };
       student_arts: {
         Row: {
           art_id: string;
@@ -4013,6 +4170,27 @@ export type Database = {
       rotate_check_in_code: { Args: { p_school_id: string }; Returns: string };
       rut_is_valid: { Args: { p_rut: string }; Returns: boolean };
       rut_key: { Args: { p_rut: string }; Returns: string };
+      shop_cancel_order: { Args: { p_order_id: string }; Returns: undefined };
+      shop_place_order: {
+        Args: { p_items: Json; p_student_id: string };
+        Returns: {
+          order_id: string;
+          payment_id: string;
+        }[];
+      };
+      shop_restock: {
+        Args: {
+          p_cost?: number;
+          p_paid?: boolean;
+          p_qty: number;
+          p_variant_id: string;
+        };
+        Returns: string;
+      };
+      shop_set_delivered: {
+        Args: { p_delivered?: boolean; p_order_id: string };
+        Returns: undefined;
+      };
       save_class_session: {
         Args: {
           p_class_id: string;
@@ -4257,13 +4435,15 @@ export type Database = {
         | "insumos"
         | "marketing"
         | "impuestos"
-        | "otro";
+        | "otro"
+        | "mercaderia";
       expense_rule_kind: "fijo" | "por_clase";
       expense_status: "pendiente" | "pagado" | "anulado";
       gender: "masculino" | "femenino" | "otro";
-      payment_kind: "plan" | "matricula" | "otro";
+      payment_kind: "plan" | "matricula" | "otro" | "tienda";
       payment_method: "transferencia" | "efectivo" | "tarjeta" | "otro";
       payment_status: "pendiente" | "pagado" | "fallido" | "reembolsado";
+      shop_order_status: "activo" | "cancelado";
       platform_invoice_status:
         | "pendiente"
         | "por_confirmar"
@@ -4427,13 +4607,15 @@ export const Constants = {
         "marketing",
         "impuestos",
         "otro",
+        "mercaderia",
       ],
       expense_rule_kind: ["fijo", "por_clase"],
       expense_status: ["pendiente", "pagado", "anulado"],
       gender: ["masculino", "femenino", "otro"],
-      payment_kind: ["plan", "matricula", "otro"],
+      payment_kind: ["plan", "matricula", "otro", "tienda"],
       payment_method: ["transferencia", "efectivo", "tarjeta", "otro"],
       payment_status: ["pendiente", "pagado", "fallido", "reembolsado"],
+      shop_order_status: ["activo", "cancelado"],
       platform_invoice_status: [
         "pendiente",
         "por_confirmar",
