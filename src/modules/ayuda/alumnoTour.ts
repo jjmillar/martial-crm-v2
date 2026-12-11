@@ -4,10 +4,10 @@ import type { TourStatus } from './tour'
 // The student's first-run tour (odd/tasks/tutorial-alumno.md S1–S2): a short look at where things are. Nothing has to
 // be created, so the person moves with "Siguiente" / "Atrás". Saved per user, apart from the team tour.
 
-export type StudentStep = 'intro' | 'nivel' | 'asistencia' | 'pagos' | 'ficha' | 'fin'
-export const STUDENT_ORDER: StudentStep[] = ['intro', 'nivel', 'asistencia', 'pagos', 'ficha', 'fin']
-/** The steps that count as "Paso N de 4". */
-export const STUDENT_TASKS: StudentStep[] = ['nivel', 'asistencia', 'pagos', 'ficha']
+export type StudentStep = 'intro' | 'nivel' | 'asistencia' | 'pagos' | 'tienda' | 'ficha' | 'fin'
+export const STUDENT_ORDER: StudentStep[] = ['intro', 'nivel', 'asistencia', 'pagos', 'tienda', 'ficha', 'fin']
+/** The steps that count as "Paso N de 5". */
+export const STUDENT_TASKS: StudentStep[] = ['nivel', 'asistencia', 'pagos', 'tienda', 'ficha']
 export type StudentTourSaved = { status: TourStatus; step: StudentStep }
 
 /** Accounts created before this see it only if they open it from Ajustes → Ayuda. */

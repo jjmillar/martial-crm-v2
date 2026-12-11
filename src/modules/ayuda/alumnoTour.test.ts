@@ -9,7 +9,7 @@ beforeEach(() => localStorage.clear())
 
 describe('student tour', () => {
   it('steps: intro, level, attendance, payments, profile, end', () => {
-    expect(STUDENT_ORDER).toEqual(['intro', 'nivel', 'asistencia', 'pagos', 'ficha', 'fin'])
+    expect(STUDENT_ORDER).toEqual(['intro', 'nivel', 'asistencia', 'pagos', 'tienda', 'ficha', 'fin'])
   })
 
   it('starts by itself only for a new student account, once the consent is signed', () => {

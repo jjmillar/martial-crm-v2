@@ -10,8 +10,8 @@ import {
   STUDENT_TASKS, moveStudent, readStudentTour, shouldAutoStartStudent, writeStudentTour, type StudentStep, type StudentTourSaved,
 } from './alumnoTour'
 
-// The student's first-run tour (odd/tasks/tutorial-alumno.md S1–S3): where their level, attendance, payments and
-// profile are, lit up on the real pages with the same spotlight as the team tour. Nothing to create: they move with
+// The student's first-run tour (odd/tasks/tutorial-alumno.md S1–S3): where their level, attendance, payments, the
+// school store and profile are, lit up on the real pages with the same spotlight as the team tour. Nothing to create: they move with
 // "Siguiente" / "Atrás" and can leave at any moment.
 
 type Def = { route: string; target?: string; title: string; text: string }
@@ -20,7 +20,7 @@ const DEFS: Record<StudentStep, Def> = {
   intro: {
     route: '',
     title: 'Te damos la bienvenida',
-    text: 'En cuatro pasos te mostramos dónde está lo importante: tu nivel, tu asistencia, tus pagos y tu ficha. Es menos de un minuto.',
+    text: 'En cinco pasos te mostramos dónde está lo importante: tu nivel, tu asistencia, tus pagos, la tienda y tu ficha. Es menos de un minuto.',
   },
   nivel: {
     route: '/app/inicio',
@@ -39,6 +39,12 @@ const DEFS: Record<StudentStep, Def> = {
     target: '.my-pays-page #planes',
     title: 'Pagos y planes',
     text: 'Aquí eliges tu plan y pagas lo pendiente, por transferencia o en efectivo. Después toca «Ya pagué» y tu escuela lo confirma.',
+  },
+  tienda: {
+    route: '/app/tienda',
+    target: '[data-tour="st-tienda"]',
+    title: 'La tienda de tu escuela',
+    text: 'Pide gis, poleras y lo que venda tu escuela. Lo pagas como cualquier pago y lo retiras en la escuela.',
   },
   ficha: {
     route: '/app/ajustes#mi-ficha',
