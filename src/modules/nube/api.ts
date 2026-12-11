@@ -36,6 +36,8 @@ export async function loadNube(schoolId: string) {
     supabase.from('consent_signatures').select('id, kind, participant_name, signer_name, signer_relation, signed_at').eq('school_id', schoolId).order('signed_at', { ascending: false }),
   ])
   for (const r of [folders, files, usage, consents]) if (r.error) throw explain(r.error, 'No se pudo cargar la nube.')
+  // An empty answer must not take Ajustes down: the section shows its own error instead.
+  if (!usage.data) throw new Error('No se pudo cargar la nube.')
   return {
     folders: (folders.data ?? []) as CloudFolder[],
     files: (files.data ?? []) as CloudFile[],
