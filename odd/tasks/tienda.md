@@ -15,15 +15,19 @@ Branch: `tienda` (one commit per task, PR + Netlify deploy preview; DB push and 
 
 ## Tasks
 
-- [ ] **T1 DB.** Migration `20261211000001_shop.sql`: payment_kind `tienda`, expense_category `mercaderia`, `shop_products`, `shop_variants`, `shop_orders`, `shop_order_items` + RLS, `shop_place_order`, `shop_cancel_order`, `shop_set_delivered`, `shop_restock`, product photos in `avatar_access`. Test first: `scripts/db/shop.check.mjs`.
+- [x] **T1 DB.** Migration `20261211000001_shop.sql`: payment_kind `tienda`, expense_category `mercaderia`, `shop_products`, `shop_variants`, `shop_orders`, `shop_order_items` + RLS, `shop_place_order`, `shop_cancel_order`, `shop_set_delivered`, `shop_restock`, product photos in `avatar_access`. Test first: `scripts/db/shop.check.mjs`.
   - Risk: high (money, stock, RLS) → security check + advisors after push.
-- [ ] **T2 Logic + API.** `src/modules/tienda/cart.ts` (cart lines, totals, stock limits, order state) + `api.ts`. Unit tests first.
-- [ ] **T3 Staff UI.** Tienda page: summary, Pedidos, Nueva venta, Productos (form with photo/variants), Reponer stock.
+- [x] **T2 Logic + API.** `src/modules/tienda/cart.ts` (cart lines, totals, stock limits, order state) + `api.ts`. Unit tests first.
+- [x] **T3 Staff UI.** Tienda page: summary, Pedidos, Nueva venta, Productos (form with photo/variants), Reponer stock.
   - UI: impeccable (craft-floor)
-- [ ] **T4 Student UI.** Tienda for students: catalog, cart, Comprar → Pagar pop-up, Mis pedidos.
+- [x] **T4 Student UI.** Tienda for students: catalog, cart, Comprar → Pagar pop-up, Mis pedidos.
   - UI: impeccable (craft-floor)
-- [ ] **T5 Money + docs.** kind label "Tienda" everywhere, Mercadería in Egresos, help content, docs/security.md, mocked QA screenshots.
+- [x] **T5 Money + docs.** kind label "Tienda" everywhere, Mercadería in Egresos, help content, docs/security.md, mocked QA screenshots.
 
 ## Log
 - 2026-12-11 literal request: "quiero agregar un apartado de "tienda". La idea es crear una tienda par avender en el crm y que el catalogo para comprar les salg en la pagina de los alumnos. Y que porsupuesto, esté correctamente conectado con los ingresos y egresos de la escuela y todo."
 - Decisions taken (defaults, to confirm with the user): sales always to a student (payments need one); no cost price per product (margin = sales − stock purchases registered as Mercadería); stock reserved when ordering.
+- T1: shop.check.mjs written first, RED observed (relation shop_products does not exist); then 75/75 GREEN after fixing two SQL errors (WITH ORDINALITY + column list; array append precedence). Full test:db 41 files green.
+- T2: cart.test.ts written first, RED observed (module ./cart missing); then 10/10 GREEN.
+- T3+T4 (one commit: the route renders both views): staff page and student shop. StudentShop.test.tsx was written after the component (not RED-first), 6/6 GREEN. Mocked Playwright QA (scratchpad qa-tienda.mjs) 66/66 at 390/1440, light/dark, empty states, no console errors. Fixed after looking at the shots: result shown as "−$65.000" (was "$-65.000"); the Entregado switch moves at once (optimistic, reverts on error); product photo flush with the card (card padding won); mobile rows of Mis pedidos and Productos no longer squeezed; Reponer stock hint no longer swaps with the toggle. The Next dev "1 Issue" badge also shows on /login, so it predates this work.
+- T5: kind label "Tienda", category "Mercadería (tienda)", deleting a shop payment explains to cancel the order instead; help tutorials (school + student) and 2 FAQs; docs/security.md section. vitest 166/166, typecheck clean, lint 0 errors (same 7 old warnings), build OK. Pending the user's OK: db push, types regen, advisors, merge.

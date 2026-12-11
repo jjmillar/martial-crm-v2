@@ -30,6 +30,7 @@ export async function getPayment(id: string): Promise<PaymentRow | null> {
 
 function friendly(message: string): string {
   if (message.includes('row-level security')) return 'No tienes permiso para esta acción. Los pagos los confirma un administrador.'
+  if (message.includes('shop_orders')) return 'Este pago es de un pedido de la Tienda: cancela el pedido en Tienda → Pedidos en vez de eliminar el pago.'
   return 'No se pudo guardar. Revisa los datos e intenta de nuevo.'
 }
 
