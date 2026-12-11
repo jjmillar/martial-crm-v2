@@ -2625,39 +2625,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      specialties: {
-        Row: {
-          active: boolean;
-          created_at: string;
-          id: string;
-          name: string;
-          school_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          active?: boolean;
-          created_at?: string;
-          id?: string;
-          name: string;
-          school_id: string;
-        };
-        Update: {
-          active?: boolean;
-          created_at?: string;
-          id?: string;
-          name?: string;
-          school_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "specialties_school_id_fkey";
-            columns: ["school_id"];
-            isOneToOne: false;
-            referencedRelation: "schools";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       shop_order_items: {
         Row: {
           id: string;
@@ -2693,7 +2660,36 @@ export type Database = {
           variant_id?: string | null;
           variant_label?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_items_order_id_school_id_fkey";
+            columns: ["order_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_orders";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_order_items_product_id_school_id_fkey";
+            columns: ["product_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_products";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_order_items_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_order_items_variant_id_school_id_fkey";
+            columns: ["variant_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_variants";
+            referencedColumns: ["id", "school_id"];
+          },
+        ];
       };
       shop_orders: {
         Row: {
@@ -2736,7 +2732,29 @@ export type Database = {
           status?: Database["public"]["Enums"]["shop_order_status"];
           student_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "shop_orders_payment_id_school_id_fkey";
+            columns: ["payment_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_orders_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_orders_student_id_school_id_fkey";
+            columns: ["student_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id", "school_id"];
+          },
+        ];
       };
       shop_products: {
         Row: {
@@ -2779,7 +2797,15 @@ export type Database = {
           sort?: number;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "shop_products_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       shop_variants: {
         Row: {
@@ -2813,7 +2839,55 @@ export type Database = {
           sort?: number;
           stock?: number | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "shop_variants_product_id_school_id_fkey";
+            columns: ["product_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_products";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_variants_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      specialties: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          name: string;
+          school_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          name: string;
+          school_id: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          school_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "specialties_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       student_arts: {
         Row: {
@@ -4170,27 +4244,6 @@ export type Database = {
       rotate_check_in_code: { Args: { p_school_id: string }; Returns: string };
       rut_is_valid: { Args: { p_rut: string }; Returns: boolean };
       rut_key: { Args: { p_rut: string }; Returns: string };
-      shop_cancel_order: { Args: { p_order_id: string }; Returns: undefined };
-      shop_place_order: {
-        Args: { p_items: Json; p_student_id: string };
-        Returns: {
-          order_id: string;
-          payment_id: string;
-        }[];
-      };
-      shop_restock: {
-        Args: {
-          p_cost?: number;
-          p_paid?: boolean;
-          p_qty: number;
-          p_variant_id: string;
-        };
-        Returns: string;
-      };
-      shop_set_delivered: {
-        Args: { p_delivered?: boolean; p_order_id: string };
-        Returns: undefined;
-      };
       save_class_session: {
         Args: {
           p_class_id: string;
@@ -4328,6 +4381,27 @@ export type Database = {
         Args: { p_specialty_ids: string[]; p_teacher_id: string };
         Returns: undefined;
       };
+      shop_cancel_order: { Args: { p_order_id: string }; Returns: undefined };
+      shop_place_order: {
+        Args: { p_items: Json; p_student_id: string };
+        Returns: {
+          order_id: string;
+          payment_id: string;
+        }[];
+      };
+      shop_restock: {
+        Args: {
+          p_cost?: number;
+          p_paid?: boolean;
+          p_qty: number;
+          p_variant_id: string;
+        };
+        Returns: string;
+      };
+      shop_set_delivered: {
+        Args: { p_delivered?: boolean; p_order_id: string };
+        Returns: undefined;
+      };
       sign_student_consent: {
         Args: { p_consent: Json; p_student: string };
         Returns: string;
@@ -4443,7 +4517,6 @@ export type Database = {
       payment_kind: "plan" | "matricula" | "otro" | "tienda";
       payment_method: "transferencia" | "efectivo" | "tarjeta" | "otro";
       payment_status: "pendiente" | "pagado" | "fallido" | "reembolsado";
-      shop_order_status: "activo" | "cancelado";
       platform_invoice_status:
         | "pendiente"
         | "por_confirmar"
@@ -4452,6 +4525,7 @@ export type Database = {
       request_kind: "alumno" | "miembro";
       request_status: "pendiente" | "aprobada" | "rechazada";
       school_role: "admin" | "user";
+      shop_order_status: "activo" | "cancelado";
       subscription_status: "prueba" | "activa" | "suspendida" | "cancelada";
       teacher_pay_mode: "manual" | "automatica";
     };
@@ -4615,7 +4689,6 @@ export const Constants = {
       payment_kind: ["plan", "matricula", "otro", "tienda"],
       payment_method: ["transferencia", "efectivo", "tarjeta", "otro"],
       payment_status: ["pendiente", "pagado", "fallido", "reembolsado"],
-      shop_order_status: ["activo", "cancelado"],
       platform_invoice_status: [
         "pendiente",
         "por_confirmar",
@@ -4625,6 +4698,7 @@ export const Constants = {
       request_kind: ["alumno", "miembro"],
       request_status: ["pendiente", "aprobada", "rechazada"],
       school_role: ["admin", "user"],
+      shop_order_status: ["activo", "cancelado"],
       subscription_status: ["prueba", "activa", "suspendida", "cancelada"],
       teacher_pay_mode: ["manual", "automatica"],
     },
