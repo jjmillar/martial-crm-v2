@@ -19,6 +19,7 @@ import { Actividad } from './Actividad'
 import { ArtesMarciales } from '../artes/ArtesMarciales'
 import { artsKey, listArts } from '../artes/api'
 import { QrCheckIn } from './QrCheckIn'
+import { PreguntasClase } from './PreguntasClase'
 import { Ayuda } from '../ayuda/Ayuda'
 import { Nube } from '../nube/Nube'
 
@@ -81,6 +82,9 @@ function SchoolSections() {
       </Acc>
       <Acc id="qr" icon="qr" title="Check-in con QR" hint="QR para pegar en la sala: el alumno lo escanea y queda su asistencia">
         <QrCheckIn key={`qr-${school.id}`} school={school} />
+      </Acc>
+      <Acc id="preguntas" icon="chat" title="Preguntas de la clase" hint="Lo que responden los alumnos al marcar asistencia: +10 XP si un profesor las aprueba">
+        <PreguntasClase key={`preguntas-${school.id}`} schoolId={school.id} />
       </Acc>
       <Acc id="artes" icon="teacher" title="Artes marciales" hint="Las artes que enseña la escuela y sus cinturones (adultos y kids)">
         <ArtesMarciales key={`artes-${school.id}`} schoolId={school.id} />

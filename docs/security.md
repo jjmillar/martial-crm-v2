@@ -186,3 +186,10 @@ aunque la funcionalidad esté lista.
 - `register_payment_part(...)` (security definer, `authenticated` only): only the school's admins/owner (`has_school_role admin`), pending payments, transfer/cash, `0 < amount ≤ balance`, not while a student report is in review; audited as `payment_part`; row marked `by_school`.
 - `decide_payment_submission` approves a part (re-checks the balance); the `payment_submissions_apply` trigger (security definer, no grants) updates `paid_amount` and pays the payment when the parts reach its amount, so paid_at, plan activation and the ✓/✓✓ logic stay in the existing triggers.
 - Clients still cannot insert/update `payment_submissions` (no write policies). Check: `scripts/db/partial_payments.check.mjs`.
+
+## Check-in questions (2026-12-09, migration 20261209000001)
+- `check_in_questions`: read by the school's team (`is_school_member`), written only by owner/admins (`has_school_role(admin)` on insert/update/delete); school fixed after insert; at most 3 active per school (trigger with an advisory lock). Students never read the table: they get the active questions only through `my_check_in_questions()`.
+- `check_in_answers`: no insert/update/delete for `authenticated` (revoked, and no RLS write policy). Read: the school's team, and the student or their guardian (`my_student_ids()`). One row per attendance (unique), deleted with it (a rejected attendance takes its answers along).
+- `answer_check_in(attendance, answers)`: the attendance must belong to one of the caller's students; up to 7 days after the class; every active question answered (2–500 chars, trimmed); the questions' text is copied into the row so later edits don't rewrite what was answered.
+- `review_check_in_answers(ids, approve)`: only the answers' school team; pending only; stamps who/when; rejections go to `audit_log` (`check_in_answers_rejected`).
+- XP: `student_xp()` (internal, no grant) = 10 × confirmed classes + 10 × approved answers on confirmed classes; used by `student_progress`, `student_public_profile` and the "Nivel N" milestones. Nothing new for `anon`.
