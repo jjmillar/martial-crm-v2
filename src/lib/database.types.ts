@@ -40,3 +40,9 @@ export type ExpenseCategory = Enums<'expense_category'>
 export type ExpenseStatus = Enums<'expense_status'>
 export type ExpenseRuleKind = Enums<'expense_rule_kind'>
 export type TeacherPayMode = Enums<'teacher_pay_mode'>
+
+export type ShopProduct = Tables<'shop_products'>
+export type ShopVariant = Tables<'shop_variants'>
+export type ShopOrder = Tables<'shop_orders'>
+export type ShopOrderItem = Tables<'shop_order_items'>
+export type ShopOrderStatus = Enums<'shop_order_status'>

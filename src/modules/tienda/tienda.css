@@ -1,0 +1,302 @@
+/* ---------- Tienda ---------- */
+/* Product photo: a square tile (photo from the private bucket, or the bag icon on a quiet ground) */
+.shop-photo {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--faint);
+}
+.shop-photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.shop-photo--lg {
+  inline-size: 88px;
+  block-size: 88px;
+  border-radius: 12px;
+}
+
+/* State tags of orders and products (text always says the state; colour only supports it) */
+.tag.shop-tag--warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+.tag.shop-tag--ok {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+}
+.tag.shop-tag--info {
+  color: var(--info);
+  border-color: color-mix(in srgb, var(--info) 45%, transparent);
+}
+.tag.shop-tag--muted {
+  color: var(--faint);
+}
+.shop-order-row.is-off,
+.shop-product-row.is-off,
+.shop-my-order.is-off {
+  opacity: 0.6;
+}
+.toolbar--end {
+  justify-content: flex-end;
+}
+
+/* − n + */
+.stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.stepper .icon-btn {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 999px;
+  font-size: 18px;
+  line-height: 1;
+}
+.stepper output {
+  min-inline-size: 2ch;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* A compact list of variants with their stepper (Nueva venta, the cart) */
+.pick-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: min(46vh, 420px);
+  overflow-y: auto;
+  border-block: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.pick-list__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.pick-list__row:last-child {
+  border-bottom: 0;
+}
+.pick-list__row.is-out {
+  opacity: 0.55;
+}
+.pick-list__main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pick-list__main strong {
+  overflow-wrap: anywhere;
+}
+.shop-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 17px;
+}
+.shop-total strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Order pop-up */
+.shop-order__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.shop-lines__total {
+  font-weight: 700;
+}
+
+/* Product form */
+.shop-photo-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.shop-photo-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shop-variants {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.shop-variants .link-btn {
+  justify-self: start;
+}
+.shop-variant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shop-variant .input {
+  flex: 1;
+  min-width: 0;
+}
+.shop-variant .shop-variant__stock {
+  flex: 0 0 96px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Student shop ---------- */
+.tienda-st {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 72px;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card.shop-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  padding: 0;
+}
+.shop-card .shop-photo--lg {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+.shop-card.is-out .shop-photo img {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.shop-card__body {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+.shop-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shop-card__name {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.shop-card__price {
+  flex: none;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.shop-card__desc {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.shop-card__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.shop-card__variants .pick-chip {
+  min-height: 34px;
+  min-width: 44px;
+  padding: 0 12px;
+}
+.shop-card__variants .pick-chip:disabled {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.shop-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+.shop-card__out {
+  color: var(--warn);
+}
+
+/* The cart: a bar fixed at the bottom of the work area */
+.shop-cartbar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+}
+.shop-cartbar strong {
+  font-variant-numeric: tabular-nums;
+}
+.shop-my-order .cust-row__side {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .student-list .shop-product-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .shop-product-row .cust-row__side {
+    grid-column: 2;
+    margin-left: 0;
+  }
+  .shop-my-order .student-row__main,
+  .shop-order-row .student-row__main {
+    flex-basis: 100%;
+  }
+  .shop-my-order .student-row__main strong {
+    white-space: normal;
+  }
+  .shop-grid {
+    grid-template-columns: 1fr;
+  }
+  .shop-my-order .cust-row__side,
+  .shop-order-row .cust-row__side {
+    margin-left: 0;
+  }
+  .shop-cartbar {
+    bottom: 84px;
+  }
+}

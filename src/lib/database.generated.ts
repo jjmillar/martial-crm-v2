@@ -2625,6 +2625,237 @@ export type Database = {
         };
         Relationships: [];
       };
+      shop_order_items: {
+        Row: {
+          id: string;
+          name: string;
+          order_id: string;
+          product_id: string | null;
+          qty: number;
+          school_id: string;
+          unit_price: number;
+          variant_id: string | null;
+          variant_label: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          name: string;
+          order_id: string;
+          product_id?: string | null;
+          qty: number;
+          school_id: string;
+          unit_price: number;
+          variant_id?: string | null;
+          variant_label?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          order_id?: string;
+          product_id?: string | null;
+          qty?: number;
+          school_id?: string;
+          unit_price?: number;
+          variant_id?: string | null;
+          variant_label?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_items_order_id_school_id_fkey";
+            columns: ["order_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_orders";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_order_items_product_id_school_id_fkey";
+            columns: ["product_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_products";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_order_items_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_order_items_variant_id_school_id_fkey";
+            columns: ["variant_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_variants";
+            referencedColumns: ["id", "school_id"];
+          },
+        ];
+      };
+      shop_orders: {
+        Row: {
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          delivered_at: string | null;
+          delivered_by: string | null;
+          id: string;
+          payment_id: string;
+          school_id: string;
+          status: Database["public"]["Enums"]["shop_order_status"];
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivered_at?: string | null;
+          delivered_by?: string | null;
+          id?: string;
+          payment_id: string;
+          school_id: string;
+          status?: Database["public"]["Enums"]["shop_order_status"];
+          student_id: string;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          delivered_at?: string | null;
+          delivered_by?: string | null;
+          id?: string;
+          payment_id?: string;
+          school_id?: string;
+          status?: Database["public"]["Enums"]["shop_order_status"];
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_orders_payment_id_school_id_fkey";
+            columns: ["payment_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_orders_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_orders_student_id_school_id_fkey";
+            columns: ["student_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id", "school_id"];
+          },
+        ];
+      };
+      shop_products: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          name: string;
+          photo_path: string | null;
+          price: number;
+          school_id: string;
+          sort: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name: string;
+          photo_path?: string | null;
+          price: number;
+          school_id: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          photo_path?: string | null;
+          price?: number;
+          school_id?: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_products_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_variants: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          label: string;
+          product_id: string;
+          school_id: string;
+          sort: number;
+          stock: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          label?: string;
+          product_id: string;
+          school_id: string;
+          sort?: number;
+          stock?: number | null;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          label?: string;
+          product_id?: string;
+          school_id?: string;
+          sort?: number;
+          stock?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_variants_product_id_school_id_fkey";
+            columns: ["product_id", "school_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_products";
+            referencedColumns: ["id", "school_id"];
+          },
+          {
+            foreignKeyName: "shop_variants_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       specialties: {
         Row: {
           active: boolean;
@@ -4150,6 +4381,27 @@ export type Database = {
         Args: { p_specialty_ids: string[]; p_teacher_id: string };
         Returns: undefined;
       };
+      shop_cancel_order: { Args: { p_order_id: string }; Returns: undefined };
+      shop_place_order: {
+        Args: { p_items: Json; p_student_id: string };
+        Returns: {
+          order_id: string;
+          payment_id: string;
+        }[];
+      };
+      shop_restock: {
+        Args: {
+          p_cost?: number;
+          p_paid?: boolean;
+          p_qty: number;
+          p_variant_id: string;
+        };
+        Returns: string;
+      };
+      shop_set_delivered: {
+        Args: { p_delivered?: boolean; p_order_id: string };
+        Returns: undefined;
+      };
       sign_student_consent: {
         Args: { p_consent: Json; p_student: string };
         Returns: string;
@@ -4257,11 +4509,12 @@ export type Database = {
         | "insumos"
         | "marketing"
         | "impuestos"
-        | "otro";
+        | "otro"
+        | "mercaderia";
       expense_rule_kind: "fijo" | "por_clase";
       expense_status: "pendiente" | "pagado" | "anulado";
       gender: "masculino" | "femenino" | "otro";
-      payment_kind: "plan" | "matricula" | "otro";
+      payment_kind: "plan" | "matricula" | "otro" | "tienda";
       payment_method: "transferencia" | "efectivo" | "tarjeta" | "otro";
       payment_status: "pendiente" | "pagado" | "fallido" | "reembolsado";
       platform_invoice_status:
@@ -4272,6 +4525,7 @@ export type Database = {
       request_kind: "alumno" | "miembro";
       request_status: "pendiente" | "aprobada" | "rechazada";
       school_role: "admin" | "user";
+      shop_order_status: "activo" | "cancelado";
       subscription_status: "prueba" | "activa" | "suspendida" | "cancelada";
       teacher_pay_mode: "manual" | "automatica";
     };
@@ -4427,11 +4681,12 @@ export const Constants = {
         "marketing",
         "impuestos",
         "otro",
+        "mercaderia",
       ],
       expense_rule_kind: ["fijo", "por_clase"],
       expense_status: ["pendiente", "pagado", "anulado"],
       gender: ["masculino", "femenino", "otro"],
-      payment_kind: ["plan", "matricula", "otro"],
+      payment_kind: ["plan", "matricula", "otro", "tienda"],
       payment_method: ["transferencia", "efectivo", "tarjeta", "otro"],
       payment_status: ["pendiente", "pagado", "fallido", "reembolsado"],
       platform_invoice_status: [
@@ -4443,6 +4698,7 @@ export const Constants = {
       request_kind: ["alumno", "miembro"],
       request_status: ["pendiente", "aprobada", "rechazada"],
       school_role: ["admin", "user"],
+      shop_order_status: ["activo", "cancelado"],
       subscription_status: ["prueba", "activa", "suspendida", "cancelada"],
       teacher_pay_mode: ["manual", "automatica"],
     },
