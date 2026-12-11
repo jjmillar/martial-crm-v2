@@ -101,6 +101,7 @@ export const categoryLabel: Record<ExpenseCategory, string> = {
   arriendo: 'Arriendo',
   servicios: 'Servicios básicos',
   insumos: 'Insumos y equipamiento',
+  mercaderia: 'Mercadería (tienda)',
   marketing: 'Marketing',
   impuestos: 'Impuestos',
   otro: 'Otro',

@@ -99,6 +99,6 @@ export async function emailReceipt(schoolId: string, paymentId: string): Promise
   }
 }
 
-export const kindLabel: Record<PaymentKind, string> = { plan: 'Mensualidad / plan', matricula: 'Matrícula', otro: 'Otro' }
+export const kindLabel: Record<PaymentKind, string> = { plan: 'Mensualidad / plan', matricula: 'Matrícula', otro: 'Otro', tienda: 'Tienda' }
 export const methodLabel: Record<PaymentMethod, string> = { transferencia: 'Transferencia', efectivo: 'Efectivo', tarjeta: 'Tarjeta', otro: 'Otro' }
 export const statusLabel: Record<PaymentStatus, string> = { pendiente: 'Pendiente', pagado: 'Pagado', fallido: 'Fallido', reembolsado: 'Reembolsado' }
