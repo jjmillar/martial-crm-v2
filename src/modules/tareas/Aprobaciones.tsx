@@ -14,6 +14,7 @@ import { decideSubmission, isPart, listReviews, reviewsKey, type Review } from '
 import { decideChild, pendingChildren, pendingChildrenKey, type PendingChild } from '../portal/guardian'
 import { decideAchievement, medalOf, pendingAchievements, pendingAchievementsKey, type PendingAchievement } from '../artes/api'
 import { qrNote } from '../asistencia/qr'
+import { XP_PER_ANSWERS, pendingAnswers, pendingAnswersKey, reviewAnswers, type PendingAnswers } from '../preguntas/api'
 
 type Free = { id: string; school_id: string; full_name: string | null; rut: string | null; email: string | null }
 type Item =
@@ -22,6 +23,7 @@ type Item =
   | { kind: 'cuenta'; at: string; r: Req }
   | { kind: 'hijo'; at: string; h: PendingChild }
   | { kind: 'logro'; at: string; l: PendingAchievement }
+  | { kind: 'respuestas'; at: string; r: PendingAnswers }
 
 const rutKey = (r: string | null | undefined) => (r ? r.replace(/[^0-9kK]/g, '').toUpperCase() : '')
 const timeFmt = new Intl.DateTimeFormat('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
@@ -40,6 +42,7 @@ export function Aprobaciones() {
   const reqs = useQuery({ queryKey: pendingKey, queryFn: listPending, enabled: ceo })
   const kids = useQuery({ queryKey: pendingChildrenKey, queryFn: pendingChildren, enabled: admin })
   const logros = useQuery({ queryKey: pendingAchievementsKey(activeSchool?.id), queryFn: () => pendingAchievements(activeSchool!.id), enabled: Boolean(activeSchool) })
+  const answers = useQuery({ queryKey: pendingAnswersKey(activeSchool?.id), queryFn: () => pendingAnswers(activeSchool!.id), enabled: Boolean(activeSchool) })
   const studentSchools = [...new Set((reqs.data ?? []).filter((r) => r.kind === 'alumno').map((r) => r.school_id))]
   const free = useQuery({
     queryKey: ['free-students', studentSchools.join()],
@@ -61,9 +64,10 @@ export function Aprobaciones() {
     ...(ceo ? (reqs.data ?? []).map((r) => ({ kind: 'cuenta' as const, at: r.created_at, r })) : []),
     ...(admin ? (kids.data ?? []).map((h) => ({ kind: 'hijo' as const, at: h.created_at, h })) : []),
     ...(logros.data ?? []).map((l) => ({ kind: 'logro' as const, at: l.created_at, l })),
+    ...(answers.data ?? []).map((r) => ({ kind: 'respuestas' as const, at: r.created_at, r })),
   ].sort((a, b) => a.at.localeCompare(b.at))
   const attendance = (att.data ?? [])
-  const loading = att.isLoading || logros.isLoading || (ceo && reqs.isLoading) || (admin && (kids.isLoading || pays.isLoading))
+  const loading = att.isLoading || logros.isLoading || answers.isLoading || (ceo && reqs.isLoading) || (admin && (kids.isLoading || pays.isLoading))
 
   const done = (text: string) => { setMsg({ ok: true, text }); setRejecting(null); setReason('') }
   const fail = (e: Error) => setMsg({ ok: false, text: e.message })
@@ -126,7 +130,19 @@ export function Aprobaciones() {
     },
     onError: fail,
   })
-  const busy = reviewAtt.isPending || decidePay.isPending || decideAcc.isPending || decideKid.isPending || decideLogro.isPending
+  const reviewAns = useMutation({
+    mutationFn: async (v: { r: PendingAnswers; approve: boolean }) => { await reviewAnswers([v.r.id], v.approve); return v },
+    onMutate: () => setMsg(null),
+    onSuccess: async (v) => {
+      await refresh([...pendingAnswersKey(activeSchool?.id)], ['student-progress'])
+      const who = v.r.student?.full_name ?? 'el alumno'
+      done(!v.approve ? `Respuestas de ${who} rechazadas: no suman XP.`
+        : v.r.attendance?.confirmed_at ? `Respuestas de ${who} aprobadas: suma +${XP_PER_ANSWERS} XP.`
+        : `Respuestas de ${who} aprobadas: suma +${XP_PER_ANSWERS} XP cuando apruebes su asistencia.`)
+    },
+    onError: fail,
+  })
+  const busy = reviewAns.isPending || reviewAtt.isPending || decidePay.isPending || decideAcc.isPending || decideKid.isPending || decideLogro.isPending
   const schoolName = (id: string) => schools.find((s) => s.id === id)?.name ?? 'Escuela'
   const multiSchool = schools.length > 1
 
@@ -135,7 +151,7 @@ export function Aprobaciones() {
       <div className="tareas__section-head appr-head">
         <div>
           <h2 id="aprob-h">Aprobaciones {items.length > 0 && <span className="nav-badge">{items.length}</span>}</h2>
-          <p className="hint">{ceo ? 'Asistencias, torneos y pagos que avisaron los alumnos, cuentas nuevas e hijos de apoderados.' : admin ? 'Asistencias, torneos y pagos que avisaron los alumnos e hijos que agregaron los apoderados.' : 'Asistencias y torneos que registraron los alumnos desde su cuenta.'}</p>
+          <p className="hint">{ceo ? 'Asistencias, respuestas, torneos y pagos que avisaron los alumnos, cuentas nuevas e hijos de apoderados.' : admin ? 'Asistencias, respuestas, torneos y pagos que avisaron los alumnos e hijos que agregaron los apoderados.' : 'Asistencias, respuestas y torneos que registraron los alumnos desde su cuenta.'}</p>
         </div>
         {attendance.length > 1 && (
           <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => reviewAtt.mutate({ rows: attendance, approve: true })}>
@@ -161,6 +177,27 @@ export function Aprobaciones() {
                   <span className="appr__actions">
                     <button type="button" className="btn" disabled={busy} onClick={() => reviewAtt.mutate({ rows: [a], approve: true })}>Aprobar</button>
                     <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => reviewAtt.mutate({ rows: [a], approve: false })}>Rechazar</button>
+                  </span>
+                </li>
+              )
+            }
+            if (it.kind === 'respuestas') {
+              const r = it.r
+              const at = r.attendance
+              return (
+                <li key={`r-${r.id}`} className="appr appr--account" style={{ ['--class-color' as string]: at?.class?.color }}>
+                  <span className="appr__main">
+                    <span className="appr__title"><span className="tag appr__kind">Respuestas</span><strong>{r.student?.full_name ?? 'Alumno'}</strong></span>
+                    <span className="hint">{[at?.class?.name ?? 'Clase', at && formatDate(at.date), at && !at.confirmed_at ? 'asistencia por aprobar' : null, `+${XP_PER_ANSWERS} XP si las apruebas`].filter(Boolean).join(' · ')}</span>
+                    <dl className="appr__qa">
+                      {r.answers.map((x, i) => (
+                        <div key={x.question_id ?? i}><dt>{x.q}</dt><dd>{x.a}</dd></div>
+                      ))}
+                    </dl>
+                  </span>
+                  <span className="appr__actions">
+                    <button type="button" className="btn" disabled={busy} onClick={() => reviewAns.mutate({ r, approve: true })}>Aprobar</button>
+                    <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => reviewAns.mutate({ r, approve: false })}>Rechazar</button>
                   </span>
                 </li>
               )

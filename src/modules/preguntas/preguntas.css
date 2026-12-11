@@ -1,0 +1,210 @@
+/* Check-in questions (odd/tasks/preguntas-clase.md) */
+
+.answer-form {
+  display: grid;
+  gap: 16px;
+}
+.answer-form__intro {
+  display: grid;
+  gap: 6px;
+}
+.answer-form__intro .hint {
+  margin: 0;
+}
+.answer-form__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.answer-form__xp {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.answer-form__xp b {
+  color: var(--ok);
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* The question is what the student reads: body size and color, not a small form label */
+.field label.answer-form__q {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.answer-form__count {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.answer-form__actions {
+  margin: 0;
+}
+.answer-form .answer-form__note {
+  margin: -6px 0 0;
+  font-size: 12px;
+}
+
+/* QR page: the form sits under the result, inside the same card, left-aligned for reading */
+.answer-form--inline {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.answer-form--inline .answer-form__actions {
+  justify-content: flex-start;
+}
+
+/* Under a class (portal): Responder / where the answers are */
+.answer-line {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.link-btn.answer-line--ask {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-height: 32px;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+.answer-line__go {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.answer-line__xp {
+  color: var(--ok);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.answer-line--wait {
+  color: var(--warn);
+}
+.answer-line--ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.answer-line--muted {
+  color: var(--muted);
+}
+
+/* Ajustes → Preguntas de la clase */
+.qset {
+  display: grid;
+  gap: 14px;
+}
+.qset__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qset__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  padding: 14px 0;
+}
+.qset__item + .qset__item {
+  border-top: 1px solid var(--line);
+}
+.qset__n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.qset__item.is-off .qset__n {
+  background: var(--line);
+  color: var(--muted);
+}
+.qset__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 4px;
+}
+.qset__text strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.qset__item.is-off .qset__text strong {
+  color: var(--muted);
+}
+.qset__tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.qset__edit {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 10px;
+}
+.qset__form {
+  display: flex;
+  gap: 8px;
+}
+.qset__form .input {
+  flex: 1;
+}
+@media (max-width: 600px) {
+  .qset__form {
+    flex-direction: column;
+  }
+  .qset__item {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .qset__tools {
+    grid-column: 2;
+  }
+}
+
+/* Tareas → Aprobaciones: the answers, readable */
+.appr__qa {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.appr__qa div {
+  display: grid;
+  gap: 2px;
+}
+.appr__qa dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.appr__qa dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.qset > .hint {
+  max-width: 72ch;
+  margin: 0;
+}

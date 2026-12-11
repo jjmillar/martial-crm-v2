@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase'
+import type { AnswerStatus } from '../preguntas/api'
 
 // Student portal (card item 7): the signed-in student's own progress, attendance and check-in.
 
@@ -22,12 +23,16 @@ export async function studentProgress(studentId: string): Promise<Progress> {
   return data as unknown as Progress
 }
 
-export type MyAttendance = { id: string; date: string; class_id: string; self_marked: boolean; confirmed_at: string | null; class: { name: string; color: string } | null }
+export type MyAttendance = {
+  id: string; date: string; class_id: string; self_marked: boolean; confirmed_at: string | null; class: { name: string; color: string } | null
+  /** The answers to the school's check-in questions, if sent (odd/tasks/preguntas-clase.md). */
+  answer: { status: AnswerStatus } | null
+}
 export const myAttendanceKey = (studentId: string | undefined) => ['my-attendance', studentId] as const
 export async function myAttendance(studentId: string): Promise<MyAttendance[]> {
   const { data, error } = await supabase
     .from('attendance')
-    .select('id, date, class_id, self_marked, confirmed_at, class:classes(name, color)')
+    .select('id, date, class_id, self_marked, confirmed_at, class:classes(name, color), answer:check_in_answers(status)')
     .eq('student_id', studentId)
     .order('date', { ascending: false })
     .limit(60)
