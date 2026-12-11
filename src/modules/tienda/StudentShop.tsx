@@ -52,7 +52,7 @@ export function StudentShop() {
 
   return (
     <div className="tienda-st" data-motion>
-      <header className="page-head">
+      <header className="page-head" data-tour="st-tienda">
         <h1>Tienda</h1>
         <p className="hint">Lo que vende {activeSchool?.name ?? 'tu escuela'}. Pides aquí, pagas por transferencia o en efectivo y lo retiras en la escuela.</p>
       </header>

@@ -12,13 +12,14 @@ const school = {
 }
 const consent = { rows: [] as { student_id: string; missing: number }[] }
 const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), forward: vi.fn() }
+const nav = { path: '/app/inicio' }
 vi.mock('../../lib/auth', () => ({ useAuth: () => auth }))
 vi.mock('../../lib/school', () => ({ useSchool: () => school }))
 vi.mock('../../lib/supabase', () => ({ supabase: {}, supabaseConfigured: true, configError: '' }))
 vi.mock('../../legal/api', () => ({ consentStatusKey: ['my-consent-status'], myConsentStatus: async () => consent.rows }))
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
-  usePathname: () => '/app/inicio',
+  usePathname: () => nav.path,
   useSearchParams: () => new URLSearchParams(),
   useParams: () => ({}),
 }))
@@ -31,6 +32,7 @@ beforeEach(() => {
   school.role = 'alumno'; school.myStudent = { id: 'st1' }; school.wards = []
   consent.rows = []
   router.push.mockClear()
+  nav.path = '/app/inicio'
 })
 
 describe('StudentTour', () => {
@@ -67,7 +69,7 @@ describe('StudentTour', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Empezar/ }))
     expect(readStudentTour('u1')).toEqual({ status: 'active', step: 'nivel' })
     expect(screen.getByRole('heading', { name: 'Tu nivel' })).toBeTruthy()
-    expect(screen.getByRole('img', { name: 'Paso 1 de 4' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Paso 1 de 5' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Siguiente/ }))
     expect(screen.getByRole('heading', { name: 'Marca tu asistencia' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Siguiente/ }))
@@ -75,6 +77,17 @@ describe('StudentTour', () => {
     expect(router.push).toHaveBeenLastCalledWith('/app/pagos')
     fireEvent.click(screen.getByRole('button', { name: 'Atrás' }))
     expect(readStudentTour('u1')?.step).toBe('asistencia')
+  })
+
+  it('after payments the tour shows the school store, then the profile', async () => {
+    nav.path = '/app/pagos'
+    writeStudentTour('u1', { status: 'active', step: 'pagos' })
+    wrap()
+    fireEvent.click(await screen.findByRole('button', { name: /Siguiente/ }))
+    expect(readStudentTour('u1')?.step).toBe('tienda')
+    expect(router.push).toHaveBeenLastCalledWith('/app/tienda')
+    expect(screen.getByRole('heading', { name: 'La tienda de tu escuela' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Paso 4 de 5' })).toBeTruthy()
   })
 
   it('the end points to Ayuda and closes for good', async () => {
