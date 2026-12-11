@@ -98,3 +98,7 @@ export function shopStats({ month, payments, parts, orders, expenses }: { month:
     .reduce((a, e) => a + e.amount, 0)
   return { sales, salesCount, owed, owedCount, toDeliver, purchases, result: sales - purchases }
 }
+
+/** 'Gi blanco A1 ×2, Agua ×3' */
+export const itemsText = (o: { items: { name: string; variant_label: string; qty: number }[] }) =>
+  o.items.map((i) => `${i.name}${i.variant_label ? ` ${i.variant_label}` : ''} ×${i.qty}`).join(', ')
