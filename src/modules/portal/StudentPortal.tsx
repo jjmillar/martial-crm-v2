@@ -260,7 +260,7 @@ function SchoolHome({ setAll }: { setAll: (v: boolean) => void }) {
 
       <PendingConsent studentId={studentId ?? null} child={Boolean(child)} />
 
-      <section className="tile level-card rise" style={{ animationDelay: '40ms' }} aria-label="Tu nivel">
+      <section className="tile level-card rise" style={{ animationDelay: '40ms' }} aria-label="Tu nivel" data-tour="st-nivel">
         <div className="lvl">
           <span>Nivel</span>
           <strong>{p?.level ?? '—'}</strong>
@@ -273,7 +273,7 @@ function SchoolHome({ setAll }: { setAll: (v: boolean) => void }) {
         </div>
       </section>
 
-      <section className="tile tile--wide rise" style={{ animationDelay: '60ms' }} id="marcar-asistencia">
+      <section className="tile tile--wide rise" style={{ animationDelay: '60ms' }} id="marcar-asistencia" data-tour="st-asistencia">
         <div className="tile__head">
           <h2 className="tile__title">Marcar asistencia</h2>
           <Link className="link-btn" to="/app/asistencia">Historial</Link>
@@ -365,7 +365,7 @@ function AllSchoolsHome({ setAll }: { setAll: (v: boolean) => void }) {
         </div>
       </header>
 
-      <section className="tile level-card rise" aria-label="Tu nivel en todas tus escuelas">
+      <section className="tile level-card rise" aria-label="Tu nivel en todas tus escuelas" data-tour="st-nivel">
         <div className="lvl"><span>Nivel</span><strong>{p?.level ?? '—'}</strong></div>
         <div className="xp">
           <div className="xp__bar" role="progressbar" aria-valuemin={0} aria-valuemax={p?.next_level_xp ?? 100} aria-valuenow={p?.level_xp ?? 0} aria-label="Experiencia para el siguiente nivel">

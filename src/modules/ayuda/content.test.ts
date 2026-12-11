@@ -33,6 +33,15 @@ describe('help content', () => {
     expect(student).toEqual(expect.arrayContaining(['alumno-asistencia', 'alumno-pagos', 'alumno-perfil', 'alumno-hijos']))
   })
 
+  it('gives students the same kind of help as the team: their own first steps (with the tour), every part of the portal, a full FAQ', () => {
+    const s = helpFor('alumno')
+    expect(s.tutorials[0].id).toBe('alumno-primeros-pasos')
+    expect(s.tutorials[0].tour).toBe(true)
+    expect(s.tutorials.map((t) => t.id)).toEqual(expect.arrayContaining(['alumno-qr', 'alumno-nivel', 'alumno-consentimiento', 'alumno-cuenta']))
+    expect(s.faqs.length).toBeGreaterThanOrEqual(10)
+    expect(s.faqs.map((f) => f.q).join(' ')).toMatch(/consentimiento/i)
+  })
+
   it('filters by role: students never see team help and vice versa', () => {
     const s = helpFor('alumno')
     expect(s.tutorials.every((t) => t.audience === 'alumno')).toBe(true)
