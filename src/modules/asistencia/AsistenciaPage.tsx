@@ -3,7 +3,7 @@ import { readPersisted, writePersisted } from '../../lib/persist'
 import { Link, useNavigate, useSearchParams } from '../../lib/nav'
 import { useQuery } from '@tanstack/react-query'
 import { useSchool } from '../../lib/school'
-import { addDays, longDate, startOfWeek, todayIso } from '../../lib/dates'
+import { addDays, longDate, santiagoHHMM, startOfWeek, todayIso } from '../../lib/dates'
 import { hhmm, isoWeekday } from '../../lib/weekdays'
 import { Icon } from '../../ui/Icon'
 import { DateNav } from '../../ui/DateNav'
@@ -14,7 +14,7 @@ import { SessionDialog } from './SessionDialog'
 
 type View = 'day' | 'week' | 'month'
 
-const nowHHMM = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
+const nowHHMM = () => santiagoHHMM()
 
 function monthRange(iso: string): [string, string] {
   const [y, m] = iso.split('-').map(Number)

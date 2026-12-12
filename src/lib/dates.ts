@@ -6,10 +6,19 @@ export function formatDate(iso: string | null | undefined): string {
   return y && m && d ? `${d}-${m}-${y}` : ''
 }
 
+// Built once: a time-zone formatter is expensive to create, and these run per row (a new one per call cost ~1 s of
+// CPU on a phone when opening Contabilidad).
+const santiagoFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' })
+
 /** Today in Santiago as 'aaaa-mm-dd'. */
 export function todayIso(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(now)
+  return santiagoFmt.format(now)
 }
+
+const santiagoHmFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hour12: false })
+
+/** Time in Santiago as 'HH:MM' (24 h). */
+export const santiagoHHMM = (now = new Date()) => santiagoHmFmt.format(now)
 
 /** Calendar date (Santiago) of a timestamp, as 'aaaa-mm-dd'. */
 export const santiagoDate = (ts: string) => todayIso(new Date(ts))

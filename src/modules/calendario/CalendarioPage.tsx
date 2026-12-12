@@ -3,7 +3,7 @@ import { readPersisted, writePersisted } from '../../lib/persist'
 import { Link, useSearchParams } from '../../lib/nav'
 import { useQuery } from '@tanstack/react-query'
 import { useSchool } from '../../lib/school'
-import { addDays, longDate, monthGrid, monthTitle, startOfWeek, todayIso } from '../../lib/dates'
+import { addDays, longDate, monthGrid, monthTitle, santiagoHHMM, startOfWeek, todayIso } from '../../lib/dates'
 import { hhmm, isoWeekday, weekdayShort } from '../../lib/weekdays'
 import { DateNav } from '../../ui/DateNav'
 import { Icon } from '../../ui/Icon'
@@ -70,8 +70,7 @@ function layout(slots: Slot[]) {
 /** Current time in Santiago as minutes, refreshed every minute (for the "now" line). */
 function useNowMinutes() {
   const read = () => {
-    const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
-    return toMin(hm)
+    return toMin(santiagoHHMM())
   }
   const [now, setNow] = useState(read)
   useEffect(() => { const t = setInterval(() => setNow(read()), 60_000); return () => clearInterval(t) }, [])
