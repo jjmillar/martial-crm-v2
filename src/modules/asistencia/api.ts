@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase'
 import type { ClassFull } from '../clases/api'
-import { addDays, todayIso } from '../../lib/dates'
+import { addDays, santiagoHHMM, todayIso } from '../../lib/dates'
 
 /** A stored class session (one class that took / takes place on one date), see class_sessions. */
 export type SessionRow = {
@@ -102,11 +102,9 @@ export function classOpen(date: string, start: string, now = new Date()): boolea
 
 /** Attendance is taken only once the class has started (the database enforces it too). */
 export function classStarted(date: string, start: string, now = new Date()): boolean {
-  const zone = 'America/Santiago'
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(now)
+  const today = todayIso(now)
   if (date !== today) return date < today
-  const hm = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
-  return hm >= start.slice(0, 5)
+  return santiagoHHMM(now) >= start.slice(0, 5)
 }
 
 /** Approve or reject students' own check-ins (the team). Rejections are written to the audit log. */
@@ -143,7 +141,7 @@ export async function setNotHeld(sessionId: string, notHeld: boolean): Promise<v
 
 /** Days back that Tareas looks for classes without attendance. */
 export const INCOMPLETE_DAYS = 7
-const nowHHMM = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
+const nowHHMM = () => santiagoHHMM()
 
 export type IncompleteSession = SessionRow & { pending: number }
 export const incompleteKey = (schoolId: string | undefined) => ['sessions-incomplete', schoolId] as const
