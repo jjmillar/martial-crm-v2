@@ -23,10 +23,17 @@ Findings (admin, phone):
 - [x] T2 Clases sin asistencia shows 10 + "Mostrar más" (docs/ui-standards.md lists rule). Test: 25 sessions → 10 rows + button.
 - [x] T3 Motion: containers inside a closed `<details>` are wired only when it opens. Test with autoAnimate mocked.
 - [x] T4 Auth: one profile/role lookup per user even when getSession and INITIAL_SESSION both fire. Test with the supabase client mocked.
-- [ ] T5 Measure again (same scripts) + visual check (impeccable optimize), build, PR.
+- [x] T5 Measure again (same scripts) + visual check (impeccable optimize), build, PR.
 
 ## Log
 - T1: dates.test RED (spy saw a new Intl.DateTimeFormat per call; then santiagoHHMM missing) → GREEN 8/8. One cached formatter for the date and one for HH:MM, reused in asistencia/api (classStarted, nowHHMM), AsistenciaPage and CalendarioPage. Suite 200/200.
 - T2: ClasesSinAsistencia.test RED (25 rows rendered) → GREEN: 10 + ShowMore ("Cargar más clases", +10), kept per session (useShowMore 'tareas.sinasistencia').
 - T3: motion.test RED (lists inside a closed <details> wired at once) → GREEN: they wait for the accordion's first "toggle" open, including ones rendered later inside it.
 - T4: auth.test RED (is_ceo ×2) → GREEN: the INITIAL_SESSION event no longer repeats the lookup getSession() already does (a first try that shared an in-flight lookup didn't cover the sequential case and was dropped).
+- T5: same scripts on main vs this branch (mock fixed to cover all 66 tables, no page errors). Main-thread blocking per navigation, phone profile:
+  Pagos 1054 → 93 ms · Matrículas 663 → 0 · Planes 557 → 53 · Miembros 286 → 61 · Tienda 204 → 54 · Escuelas 169 → 0 ·
+  Tareas 686 → 447 · Contabilidad ~910 → 281 · Ajustes ~560 → 129 · opening the app (admin) 1599 → 980, requests 38 → 34;
+  student: opening 992 → 855, Ajustes 179 → 64, menu sheet 55 → 0. Accordions, pop-ups and the menu stay within 1–3
+  dropped frames. Suite 203/203, tsc clean, eslint 0 errors (7 old warnings), build OK.
+- Left for later (reported): Tareas → Aprobaciones renders every pending item (213 in the mock) → still ~0.45 s; first
+  load ships ~0.9–1.1 MB of JS (737 KB shared: React/Next/Supabase).
