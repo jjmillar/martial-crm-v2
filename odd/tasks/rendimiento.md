@@ -20,10 +20,11 @@ Findings (admin, phone):
 
 ## Tasks
 - [x] T1 `todayIso`/`santiagoDate` reuse one formatter. Test: a spy on `Intl.DateTimeFormat` sees no construction per call.
-- [ ] T2 Clases sin asistencia shows 10 + "Mostrar más" (docs/ui-standards.md lists rule). Test: 25 sessions → 10 rows + button.
+- [x] T2 Clases sin asistencia shows 10 + "Mostrar más" (docs/ui-standards.md lists rule). Test: 25 sessions → 10 rows + button.
 - [ ] T3 Motion: containers inside a closed `<details>` are wired only when it opens. Test with autoAnimate mocked.
 - [ ] T4 Auth: one profile/role lookup per user even when getSession and INITIAL_SESSION both fire. Test with the supabase client mocked.
 - [ ] T5 Measure again (same scripts) + visual check (impeccable optimize), build, PR.
 
 ## Log
 - T1: dates.test RED (spy saw a new Intl.DateTimeFormat per call; then santiagoHHMM missing) → GREEN 8/8. One cached formatter for the date and one for HH:MM, reused in asistencia/api (classStarted, nowHHMM), AsistenciaPage and CalendarioPage. Suite 200/200.
+- T2: ClasesSinAsistencia.test RED (25 rows rendered) → GREEN: 10 + ShowMore ("Cargar más clases", +10), kept per session (useShowMore 'tareas.sinasistencia').
