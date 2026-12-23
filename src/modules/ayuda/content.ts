@@ -352,6 +352,7 @@ export const FAQS: Faq[] = [
   { audience: 'alumno', q: 'Entreno en más de una escuela, ¿cómo las veo?', a: 'En Inicio, toca el nombre de la escuela para cambiar de una a otra, o elige «Todas mis escuelas» para ver tu nivel en todas juntas.' },
   { audience: 'alumno', q: '¿Por qué no veo planes en Pagos y planes?', a: 'Tu escuela todavía no publica planes. Cuando lo haga, aparecerán ahí para que elijas uno.' },
   { audience: 'alumno', q: '¿Cómo vuelvo a ver el recorrido guiado?', a: 'Aquí mismo, en Tutoriales → Primeros pasos → «Ver el recorrido guiado».' },
+  { audience: 'todos', q: '¿Qué puede hacer el asistente?', a: 'Responde preguntas sobre tu escuela con los datos que tú ya puedes ver (por ejemplo, quién tiene pagos vencidos o quién no viene hace semanas), arma informes que puedes descargar en CSV y explica cómo se usa la app. Por ahora solo consulta: no cambia nada. Lo abres desde «Asistente» en el menú. Usa inteligencia artificial de Anthropic, que recibe tu pregunta y los datos necesarios para responderla, sin usarlos para entrenar; revisa las cifras importantes en su menú.' },
   { audience: 'todos', q: '¿Olvidé mi contraseña, qué hago?', a: 'En la pantalla de ingreso toca «¿Olvidaste tu contraseña?» y te llega un enlace para crear una nueva. Si ya entraste, la cambias en Ajustes → Contraseña.' },
   { audience: 'todos', q: '¿Cómo protejo mi cuenta?', a: 'Activa la verificación en dos pasos en Ajustes: además de tu contraseña, te pedirá un código de una app en tu celular.' },
 ]

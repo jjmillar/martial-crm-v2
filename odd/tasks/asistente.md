@@ -62,7 +62,7 @@ user's OK) · Test runner: `npm run test:db` + `npm run test` + `npm run lint` +
 - [x] **T4 UI.** `src/modules/asistente`: button + pop-up, chat, tables (10 + Mostrar más, CSV, imprimir), links,
   suggestions per role.
   - UI: impeccable (craft-floor)
-- [ ] **T5 Docs + QA.** docs/security.md, Ayuda FAQ, privacy text, mocked QA screenshots (390/1440, light/dark,
+- [x] **T5 Docs + QA.** docs/security.md, Ayuda FAQ, privacy text, mocked QA screenshots (390/1440, light/dark,
   empty state, errors).
 
 ## Log
@@ -78,3 +78,4 @@ user's OK) · Test runner: `npm run test:db` + `npm run test` + `npm run lint` +
 - T2: lib.test.ts written first, RED observed (module ./lib missing); lib.ts + build-knowledge.ts + generated knowledge.ts (npm run assistant:knowledge) → 20/20 GREEN (one test fixed: students also have a "Primeros pasos" tutorial). Strict tsc on the function files clean (the project's tsc/eslint exclude supabase/functions).
 - T3: student shapers tested first (RED: not a function → 22/22 GREEN). index.ts + tools.ts: role from the DB (has_school_role / own student record / guardian ward), rate limits, Haiku 5.5 effort low with prompt cache, max 6 tool rounds and 30 questions per conversation, refusal/max_tokens handled, append-only history saved with the service role. Typechecked with tsc against @anthropic-ai/sdk 1.25.0 + supabase-js (no Deno on this machine). Not run against the real API yet: needs ANTHROPIC_API_KEY in the Supabase secrets + deploy (user's OK).
 - T4: AssistantDialog/text tests first (RED: modules missing) → 8/8 GREEN. Entry points: sidebar + mobile menu "Asistente", ask bar on Inicio (staff) and the student portal. Mocked screenshots 390/1440 dark/light fixed: textarea height, report width (min-width:0 in the log grid), cells wrap per value, scroll lands at the start of a new answer inside the log only, shorter header hint and placeholders. "Imprimir" dropped: CSV download covers it.
+- T5: docs/security.md section, privacy policy lists Anthropic as provider (no training on API data), Ayuda FAQ «¿Qué puede hacer el asistente?» + knowledge regenerated (sync test green). Final: typecheck 0, lint 0 errors (7 pre-existing warnings), vitest 48 files/234, test:db 34/34, build OK.

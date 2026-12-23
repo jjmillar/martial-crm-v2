@@ -202,3 +202,12 @@ aunque la funcionalidad esté lista.
 - A payment linked to an order cannot be deleted (FK restrict): the order is cancelled instead.
 - `payments_shop_sync` (migration 20261211000002, security definer trigger, no grants): marking a shop payment `fallido` from Contabilidad cancels its order (undelivered stock back, audited `shop_cancel`); a cancelled order's payment cannot be reopened (`pendiente`/`pagado`). Check: `scripts/db/shop_payment_sync.check.mjs`.
 - Product photos: private `avatars` bucket at `<school>/products/<product>/…`; `avatar_access` lets staff and students of the school read and only admins write. Check: `scripts/db/shop.check.mjs`.
+
+## Asistente con IA (2026-12-23, migration 20261223000001)
+- Edge Function `assistant` (Claude Haiku 5.5 via the Messages API, own tool loop). The API key lives only in the Supabase secret `ANTHROPIC_API_KEY`; without it the function answers 503.
+- Read-only in this stage: every tool is a SELECT run with the **caller's** Supabase client (their JWT), so RLS decides what the assistant can see. The role is resolved server-side (`has_school_role` / own student record / guardian ward), never taken from the request. Tools per role: staff (admin/ceo) money + students + attendance; teachers (`user`) no money; students only their own records (or a ward's, checked against `student_guardians`).
+- Tool input is validated against a whitelist (unknown tools/fields rejected, enums, lengths, dates, `ir_a` routes per role). LIKE patterns are escaped.
+- Data minimisation: tools never select RUT, address, birth date, medical notes or emergency contacts; email/phone only when explicitly asked (`con_contacto`, staff). The model gets ≤ 50 rows per tool; the UI tables come from the DB, not from model text. Answers are rendered as text (light markdown parsed to React nodes, never HTML). CSV export prefixes formula-like cells with `'`.
+- Abuse limits: 2000 chars per message, `rate_limit_hit` 30/hour per user and 400/day per school, ≤ 6 tool rounds per question, ≤ 30 questions per conversation.
+- `assistant_threads`: RLS, users read/delete only their own threads; inserts/updates only by the service role from the function (after checking user and school). `assistant_threads_gc()` (security definer, service_role only) deletes threads idle > 30 days. Check: `scripts/db/assistant.check.mjs`.
+- Anthropic processes the question and the rows the tools return (API data is not used for training; standard 30-day retention). Disclosed in the privacy policy and in the Ayuda FAQ.
