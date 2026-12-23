@@ -37,3 +37,8 @@ Findings (admin, phone):
   dropped frames. Suite 203/203, tsc clean, eslint 0 errors (7 old warnings), build OK.
 - Left for later (reported): Tareas → Aprobaciones renders every pending item (213 in the mock) → still ~0.45 s; first
   load ships ~0.9–1.1 MB of JS (737 KB shared: React/Next/Supabase).
+
+## T6 — Aprobaciones: 10 + "Mostrar más" (aprobado por el usuario 2026-12-23)
+- [x] RED: `Aprobaciones.test.tsx` (25 asistencias → esperaba 10 botones, había 25).
+- [x] GREEN: `useShowMore('tareas.aprobaciones', 10)` + `<ShowMore noun="pendientes">`. El contador y "Aprobar asistencias (N)" siguen contando todo.
+- UI revisada en capturas 390 px (simulador de Supabase): igual a "Clases sin asistencia".
