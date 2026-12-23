@@ -23,6 +23,7 @@ import { SkillsBreakdown } from './SkillsBreakdown'
 import { AnswerDialog, AnswerLine } from '../preguntas/CheckInQuestions'
 import { useAnswerable } from '../preguntas/useAnswerable'
 import { answerableKey, findAnswerable, myAnswerable, type Answerable } from '../preguntas/api'
+import { AskBar } from '../asistente/AskBar'
 import {
   checkIn, myAttendance, myAttendanceKey, myEnrollments, myPendingPayments, progressKey, studentProgress, undoCheckIn,
   XP_PER_CLASS, type MyAttendance,
@@ -255,6 +256,7 @@ function SchoolHome({ setAll }: { setAll: (v: boolean) => void }) {
           {child ? <p className="st-hero__meta">Perfil de tu hijo · {school?.name ?? ''}</p> : <SchoolLine all={false} setAll={setAll} />}
           <h1>{child ? firstName : <>Hola{firstName ? `, ${firstName}` : ''}</>}</h1>
           {child && <p className="hint">Como apoderado ves su nivel, su plan y sus pagos, y marcas su asistencia.</p>}
+          <AskBar placeholder="Pregúntale al asistente…" />
         </div>
       </header>
 
