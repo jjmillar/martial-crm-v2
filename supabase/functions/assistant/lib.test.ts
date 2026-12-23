@@ -3,7 +3,7 @@ import { collectedIn } from '../../../src/modules/pagar/parts'
 import { FAQS, TUTORIALS } from '../../../src/modules/ayuda/content'
 import {
   MODEL, collectedBetween, parsePeriod, routesFor, shapeFinance, shapeInactive, shapePayments,
-  shapeStudents, systemPrompt, toolsFor, validateInput,
+  shapeMyAttendance, shapeMyStatus, shapeStudents, systemPrompt, toolsFor, validateInput,
 } from './lib'
 import { KNOWLEDGE } from './knowledge'
 import { buildKnowledge } from './build-knowledge'
@@ -146,5 +146,23 @@ describe('system prompt', () => {
   })
   it('the generated knowledge file is in sync with Ajustes → Ayuda (run npm run assistant:knowledge)', () => {
     expect(KNOWLEDGE).toEqual(buildKnowledge(TUTORIALS, FAQS))
+  })
+})
+
+describe('student tools', () => {
+  it('mi_estado: plan, what is owed and this month\'s attendance', () => {
+    const r = shapeMyStatus(
+      [{ status: 'activa', ends_at: '2027-01-15', plan: { name: 'Mensual BJJ' } }],
+      [{ concept: 'Mensualidad enero', amount: 30000, paid_amount: 5000, due_date: '2026-12-20' }],
+      [{ date: '2026-12-02', confirmed_at: 'x' }, { date: '2026-12-09', confirmed_at: 'x' }, { date: '2026-12-22', confirmed_at: null }],
+      TODAY,
+    )
+    expect(r.data).toMatchObject({ plan: 'Mensual BJJ', debes: 25000, pagos_por_pagar: 1, vencidos: 1, asistencias_del_mes: 2, por_aprobar: 1 })
+    expect(r.table.rows).toContainEqual(['Debes', '$25.000'])
+  })
+  it('mi_asistencia: each class with its state', () => {
+    const r = shapeMyAttendance([{ date: '2026-12-22', confirmed_at: null, class: { name: 'BJJ' } }, { date: '2026-12-02', confirmed_at: 'x', class: { name: 'Muay Thai' } }], '2026-12-01', TODAY)
+    expect(r.table.rows).toEqual([['22-12-2026', 'BJJ', 'Por aprobar'], ['02-12-2026', 'Muay Thai', 'Aprobada']])
+    expect(r.data).toMatchObject({ aprobadas: 1, por_aprobar: 1 })
   })
 })

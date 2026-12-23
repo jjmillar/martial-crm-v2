@@ -309,6 +309,45 @@ export function shapeFinance(from: string, to: string, pays: KindPay[], parts: P
   }
 }
 
+type MyEnr = { status: string; ends_at: string | null; plan: { name: string } | null }
+type MyOwed = { concept: string; amount: number; paid_amount: number | null; due_date: string | null }
+type MyAtt = { date: string; confirmed_at: string | null; class?: { name: string | null } | null }
+/** The student's own summary (mi_estado). */
+export function shapeMyStatus(enr: MyEnr[], owed: MyOwed[], att: MyAtt[], today: string): Shaped {
+  const plan = enr.find((e) => e.status === 'activa') ?? enr[0]
+  const debes = owed.reduce((a, p) => a + Math.max(0, p.amount - (p.paid_amount ?? 0)), 0)
+  const vencidos = owed.filter((p) => p.due_date && p.due_date < today).length
+  const ok = att.filter((a) => a.confirmed_at).length
+  const data = {
+    plan: plan?.plan?.name ?? null, estado_plan: plan?.status ?? null, plan_vence: plan?.ends_at ?? null,
+    debes, pagos_por_pagar: owed.length, vencidos, asistencias_del_mes: ok, por_aprobar: att.length - ok,
+  }
+  return {
+    data,
+    table: {
+      title: 'Tu resumen', columns: ['', ''],
+      rows: [
+        ['Plan', plan?.plan?.name ? `${plan.plan.name}${plan.status === 'activa' ? '' : ` (${plan.status})`}` : 'Sin plan'],
+        ...(plan?.ends_at ? [['Vence', fdate(plan.ends_at)]] : []),
+        ['Debes', clp(debes)],
+        ...(owed.length ? [['Pagos por pagar', `${owed.length}${vencidos ? ` (${vencidos} vencido${vencidos > 1 ? 's' : ''})` : ''}`]] : []),
+        ['Asistencias este mes', ok],
+        ...(att.length - ok ? [['Por aprobar', att.length - ok]] : []),
+      ],
+    },
+  }
+}
+
+/** The student's attendance in a period (mi_asistencia). */
+export function shapeMyAttendance(rows: MyAtt[], from: string, to: string): Shaped {
+  const list = [...rows].sort((a, b) => b.date.localeCompare(a.date))
+  const ok = list.filter((a) => a.confirmed_at).length
+  return {
+    data: { desde: from, hasta: to, aprobadas: ok, por_aprobar: list.length - ok, clases: capped(list).map((a) => ({ fecha: a.date, clase: a.class?.name ?? null, aprobada: Boolean(a.confirmed_at) })) },
+    table: { title: `Tus asistencias del ${fdate(from)} al ${fdate(to)} (${list.length})`, columns: ['Fecha', 'Clase', 'Estado'], rows: list.map((a) => [fdate(a.date), a.class?.name ?? '—', a.confirmed_at ? 'Aprobada' : 'Por aprobar']) },
+  }
+}
+
 const WEEKDAY = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 type ScheduleRow = { weekday: number; start_time: string; end_time: string; class?: { name: string | null; active?: boolean } | null }
 export function shapeSchedule(rows: ScheduleRow[]): Shaped {
