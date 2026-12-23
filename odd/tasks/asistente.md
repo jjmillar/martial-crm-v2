@@ -49,7 +49,7 @@ user's OK) · Test runner: `npm run test:db` + `npm run test` + `npm run lint` +
 
 - [x] **T1 DB.** Migration `assistant_threads` + RLS (own select/delete, no client writes) + `assistant_threads_gc`.
   Test first: `scripts/db/assistant.check.mjs`.
-- [ ] **T2 Logic (pure, tested).** `supabase/functions/assistant/lib.ts`:
+- [x] **T2 Logic (pure, tested).** `supabase/functions/assistant/lib.ts`:
   - Tools per role.
   - Input validation.
   - Period parsing.
@@ -75,3 +75,4 @@ user's OK) · Test runner: `npm run test:db` + `npm run test` + `npm run lint` +
   - Haiku 5.5 for every role (the user's choice).
   - The API is billed in the Anthropic Console, separate from a claude.ai plan.
 - T1: assistant.check.mjs written first, RED observed (relation assistant_threads does not exist); migration 20261223000001 → 11/11 GREEN; full test:db green.
+- T2: lib.test.ts written first, RED observed (module ./lib missing); lib.ts + build-knowledge.ts + generated knowledge.ts (npm run assistant:knowledge) → 20/20 GREEN (one test fixed: students also have a "Primeros pasos" tutorial). Strict tsc on the function files clean (the project's tsc/eslint exclude supabase/functions).
