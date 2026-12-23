@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { addDays, daysUntil, formatDate, monthGrid, startOfWeek, todayIso, yearsSince } from './dates'
+import { describe, expect, it, vi } from 'vitest'
+import { addDays, daysUntil, formatDate, monthGrid, santiagoDate, santiagoHHMM, startOfWeek, todayIso, yearsSince } from './dates'
 
 describe('dates', () => {
   it('formats ISO as dd-mm-aaaa', () => {
@@ -40,5 +40,15 @@ describe('calendar helpers', () => {
     expect(g).toHaveLength(42)
     expect(g[0]).toBe('2026-10-26')
     expect(g).toContain('2026-11-30')
+  })
+  it('reuses one formatter (building Intl.DateTimeFormat per call froze Contabilidad on phones)', () => {
+    todayIso()
+    const spy = vi.spyOn(Intl, 'DateTimeFormat')
+    for (let i = 0; i < 500; i++) { santiagoDate('2026-11-12T02:00:00Z'); santiagoHHMM() }
+    expect(santiagoHHMM(new Date('2026-11-12T02:05:00Z'))).toBe('23:05')
+    expect(todayIso()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(santiagoDate('2026-11-12T02:00:00Z')).toBe('2026-11-11')
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
   })
 })

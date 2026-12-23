@@ -46,8 +46,36 @@ const plugin: AutoAnimationPlugin = (el, action, oldCoords, newCoords) => {
 export const MOTION_CONTAINERS = '[data-motion]:not([data-motion="off"]), form, ul, ol, .m-page > *'
 
 const registered = new WeakSet<Element>()
+const waiting = new WeakSet<HTMLDetailsElement>()
+
+const scan = (root: Element) => {
+  if (root.matches(MOTION_CONTAINERS)) register(root)
+  root.querySelectorAll(MOTION_CONTAINERS).forEach(register)
+}
+
+// A closed accordion's content can't be seen or animated, but auto-animate would still measure every child (Ajustes
+// has ~17 closed sections: ~0.5 s on a phone). Its containers are wired the first time it opens.
+function closedAccordion(el: Element): HTMLDetailsElement | null {
+  const d = el.closest('details:not([open])') as HTMLDetailsElement | null
+  return d && !el.closest('summary') ? d : null
+}
+
 function register(el: Element) {
   if (registered.has(el) || !(el instanceof HTMLElement) || el.closest('[data-motion="off"]')) return
+  const closed = closedAccordion(el)
+  if (closed) {
+    if (!waiting.has(closed)) {
+      waiting.add(closed)
+      const onToggle = () => {
+        if (!closed.open) return
+        closed.removeEventListener('toggle', onToggle)
+        waiting.delete(closed)
+        scan(closed)
+      }
+      closed.addEventListener('toggle', onToggle)
+    }
+    return
+  }
   registered.add(el)
   autoAnimate(el, plugin)
 }
@@ -55,10 +83,6 @@ function register(el: Element) {
 /** Call once at startup: wires the standard list motion to every current and future container. */
 export function installMotion() {
   if (reducedMotion() || typeof MutationObserver === 'undefined') return
-  const scan = (root: Element) => {
-    if (root.matches(MOTION_CONTAINERS)) register(root)
-    root.querySelectorAll(MOTION_CONTAINERS).forEach(register)
-  }
   scan(document.body)
   new MutationObserver((records) => {
     for (const r of records) r.addedNodes.forEach((n) => { if (n instanceof Element) scan(n) })

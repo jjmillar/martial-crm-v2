@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addDays, longDate, todayIso } from '../../lib/dates'
 import { hhmm } from '../../lib/weekdays'
 import { Icon } from '../../ui/Icon'
+import { ShowMore } from '../../ui/ShowMore'
+import { useShowMore } from '../../ui/useShowMore'
 import { incompleteKey, incompleteSessions, INCOMPLETE_DAYS, setNotHeld, type IncompleteSession } from '../asistencia/api'
 import { useSessionPopup } from '../asistencia/SessionPopup'
 import { classesKey, listClasses } from '../clases/api'
@@ -34,6 +36,8 @@ export function ClasesSinAsistencia({ schoolId }: { schoolId: string }) {
     onError: (e: Error) => setMsg({ ok: false, text: e.message }),
   })
   const list = q.data ?? []
+  // 10 + "Mostrar más": a school that doesn't take attendance yet has ~100 here, and rendering them all made the page heavy.
+  const { shown, more } = useShowMore('tareas.sinasistencia', 10)
   const classes = useQuery({ queryKey: classesKey(schoolId), queryFn: () => listClasses(schoolId) })
   const popup = useSessionPopup(schoolId)
   const openSession = (s: IncompleteSession) => {
@@ -60,7 +64,7 @@ export function ClasesSinAsistencia({ schoolId }: { schoolId: string }) {
       )}
       {list.length > 0 && (
         <ul className="card appr-list" data-motion>
-          {list.map((s) => (
+          {list.slice(0, shown).map((s) => (
             <li key={s.id} className="appr" style={{ ['--class-color' as string]: s.color }}>
               <span className="appr__main">
                 <span className="appr__title"><span className="tag appr__kind">Clase</span><strong>{s.name}</strong></span>
@@ -77,6 +81,7 @@ export function ClasesSinAsistencia({ schoolId }: { schoolId: string }) {
           ))}
         </ul>
       )}
+      <ShowMore shown={shown} total={list.length} onMore={more} />
       {popup.dialog}
     </section>
   )

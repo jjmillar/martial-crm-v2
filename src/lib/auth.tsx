@@ -89,10 +89,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return
       setSession(session)
       setUser(session?.user ?? null)
+      // INITIAL_SESSION repeats what getSession() above already returned: looking the user up again doubled the
+      // profile and role requests every time the app opened.
+      if (event === 'INITIAL_SESSION') return
       if (session?.user) {
         // Supabase warns against awaiting other supabase calls inside this callback (it can deadlock),
         // so the profile/CEO lookup is deferred to the next tick.
