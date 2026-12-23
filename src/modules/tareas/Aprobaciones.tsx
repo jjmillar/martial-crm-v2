@@ -8,6 +8,8 @@ import { formatRut } from '../../lib/rut'
 import { roleLabel } from '../../lib/roles'
 import type { SchoolRole } from '../../lib/database.types'
 import { Icon } from '../../ui/Icon'
+import { ShowMore } from '../../ui/ShowMore'
+import { useShowMore } from '../../ui/useShowMore'
 import { listPending, pendingKey, type Req } from './api'
 import { byGuardian, pendingCheckIns, pendingCheckInsKey, reviewAttendance, type PendingCheckIn } from '../asistencia/api'
 import { decideSubmission, isPart, listReviews, reviewsKey, type Review } from '../pagar/api'
@@ -53,6 +55,7 @@ export function Aprobaciones() {
     },
     enabled: studentSchools.length > 0,
   })
+  const { shown, more } = useShowMore('tareas.aprobaciones', 10)
   const [choice, setChoice] = useState<Record<string, string>>({})
   const [rejecting, setRejecting] = useState<string | null>(null)
   const [reason, setReason] = useState('')
@@ -163,9 +166,9 @@ export function Aprobaciones() {
       {loading && <p className="hint">Cargando…</p>}
       {!loading && items.length === 0 && <p className="hint">No hay nada por aprobar.</p>}
 
-      {items.length > 0 && (
+      {items.length > 0 && (<>
         <ul className="card appr-list" data-motion>
-          {items.map((it) => {
+          {items.slice(0, shown).map((it) => {
             if (it.kind === 'asistencia') {
               const a = it.a
               return (
@@ -307,7 +310,8 @@ export function Aprobaciones() {
             )
           })}
         </ul>
-      )}
+        <ShowMore shown={shown} total={items.length} onMore={more} noun="pendientes" />
+      </>)}
     </section>
   )
 }
