@@ -98,11 +98,7 @@ export function AssistantDialog({ open, onClose, initialQuestion, onInitialSent 
     <Modal open={open} onClose={onClose} labelledBy="asst-h" wide>
       <div className="asst">
         <header className="modal__head asst__head">
-          <AssistantAvatar size="lg" />
-          <div className="asst__title">
-            <h2 className="modal__title" id="asst-h">Asistente</h2>
-            <p className="hint">Consulta tus datos; por ahora no cambia nada.</p>
-          </div>
+          <h2 className="modal__title asst__title" id="asst-h">Asistente</h2>
           <div className="asst__tools">
             {chat.items.length > 0 && (
               <button type="button" className="icon-btn" onClick={reset} aria-label="Nueva conversación" title="Nueva conversación" disabled={busy}>
@@ -118,7 +114,10 @@ export function AssistantDialog({ open, onClose, initialQuestion, onInitialSent 
             <div className="asst__empty">
               <div className="asst__turn">
                 <AssistantAvatar />
-                <p className="asst__hello">Pregúntame por tus {role === 'alumno' ? 'pagos, tu asistencia o el horario' : 'alumnos, pagos y asistencia'}, pídeme un informe o cómo se hace algo en la app.</p>
+                <div className="asst__say">
+                  <p>Hola, soy tu asistente. Pregúntame por tus {role === 'alumno' ? 'pagos, tu asistencia o el horario' : 'alumnos, pagos y asistencia'}, pídeme un informe o cómo se hace algo en la app.</p>
+                  <p>Consulto tus datos, pero por ahora no cambio nada.</p>
+                </div>
               </div>
               <div className="pick-chips">
                 {suggestions.map((s) => <button key={s} type="button" className="pick-chip" onClick={() => void send(s)}>{s}</button>)}
@@ -128,7 +127,7 @@ export function AssistantDialog({ open, onClose, initialQuestion, onInitialSent 
           {chat.items.map((it) => (it.who === 'me'
             ? <p key={it.id} className="asst__q m-in">{it.text}</p>
             : <Answer key={it.id} item={it} onGo={go} />))}
-          {busy && <div className="asst__turn asst__busy m-fade"><AssistantAvatar /><p className="hint" role="status"><span className="asst__dots" aria-hidden="true"><i /><i /><i /></span> Buscando en tu escuela…</p></div>}
+          {busy && <div className="asst__turn asst__busy m-fade"><AssistantAvatar /><p className="asst__say hint" role="status"><span className="asst__dots" aria-hidden="true"><i /><i /><i /></span> Buscando en tu escuela…</p></div>}
         </div>
 
         {error && <p className="alert" role="alert">{error}</p>}
@@ -152,15 +151,21 @@ function Rich({ parts }: { parts: Part[] }) {
 }
 
 function Answer({ item, onGo }: { item: Item; onGo: (path: string) => void }) {
+  const blocks = blocksOf(item.text)
+  const hasText = blocks.length > 0
   return (
     <div className="asst__turn m-in">
       <AssistantAvatar />
       <div className="asst__a">
-        {blocksOf(item.text).map((b, i) => (b.kind === 'p'
-          ? <p key={i}>{b.lines.map((l, j) => <span key={j} className="asst__line"><Rich parts={l} /></span>)}</p>
-          : b.kind === 'ul'
-            ? <ul key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ul>
-            : <ol key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ol>))}
+        {hasText && (
+          <div className="asst__say">
+            {blocks.map((b, i) => (b.kind === 'p'
+              ? <p key={i}>{b.lines.map((l, j) => <span key={j} className="asst__line"><Rich parts={l} /></span>)}</p>
+              : b.kind === 'ul'
+                ? <ul key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ul>
+                : <ol key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ol>))}
+          </div>
+        )}
         {item.tables?.map((t, i) => <Report key={i} table={t} id={`${item.id}.${i}`} />)}
         {item.links && item.links.length > 0 && (
           <div className="asst__links">

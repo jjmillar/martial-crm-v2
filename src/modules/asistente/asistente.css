@@ -5,15 +5,11 @@
   gap: 14px;
 }
 .asst__head {
-  align-items: flex-start;
+  align-items: center;
 }
 .asst__title {
   flex: 1;
   min-width: 0;
-}
-.asst__head .hint {
-  margin: 4px 0 0;
-  max-width: 52ch;
 }
 .asst__tools {
   display: flex;
@@ -50,17 +46,35 @@
   max-width: 56ch;
 }
 
-/* The robot is the one talking: its head sits beside the greeting, every answer and the wait (the person's own
-   questions stay as plain bubbles on the right) */
+/* The robot is the one talking: its head sits beside the greeting, every answer and the wait, and what it says goes in
+   a speech bubble whose corner points at it (the person's own questions are bubbles on the right). Reports and
+   links follow under the bubble, never nested inside it. */
 .asst__turn {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   align-items: start;
   gap: 12px;
 }
-.asst__turn > .asst__a,
-.asst__hello {
-  padding-top: 4px;
+.asst__say {
+  display: grid;
+  justify-self: start;
+  gap: 10px;
+  max-width: min(100%, 64ch);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 4px var(--radius-card) var(--radius-card) var(--radius-card);
+  background: var(--surface-2);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.asst__say > p,
+.asst__say > ul,
+.asst__say > ol {
+  margin: 0;
+}
+.asst__say > ul,
+.asst__say > ol {
+  padding-left: 20px;
 }
 .asst__empty .pick-chips {
   padding-left: 44px;
@@ -74,10 +88,6 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--asst-fab-bg);
-}
-.asst-avatar--lg {
-  width: 44px;
-  height: 44px;
 }
 
 .asst__q {
@@ -95,20 +105,6 @@
   display: grid;
   gap: 10px;
   line-height: 1.55;
-}
-.asst__a > p,
-.asst__a > ul,
-.asst__a > ol {
-  max-width: 68ch;
-}
-.asst__a > p,
-.asst__a > ul,
-.asst__a > ol {
-  margin: 0;
-}
-.asst__a > ul,
-.asst__a > ol {
-  padding-left: 20px;
 }
 .asst__a li + li {
   margin-top: 4px;
@@ -190,7 +186,7 @@
   gap: 6px;
 }
 
-.asst__busy p {
+.asst__busy .asst__say {
   display: flex;
   align-items: center;
   gap: 10px;

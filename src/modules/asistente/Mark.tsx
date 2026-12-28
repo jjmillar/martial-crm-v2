@@ -20,9 +20,9 @@ export function AssistantMark() {
 }
 
 /** The robot as the one talking inside the pop-up: its head on the accent disc, decorative (the text speaks). */
-export function AssistantAvatar({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
+export function AssistantAvatar() {
   return (
-    <span className={`asst-avatar asst-avatar--${size}`}>
+    <span className="asst-avatar">
       <AssistantMark />
     </span>
   )
