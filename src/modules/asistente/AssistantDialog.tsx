@@ -9,6 +9,7 @@ import { useShowMore } from '../../ui/useShowMore'
 import { ask, forget, type Link } from './api'
 import { blocksOf, toCsv, type Part, type Table } from './text'
 import './asistente.css'
+import { AssistantAvatar } from './Mark'
 
 // Asistente (odd/tasks/asistente.md S6): a pop-up in place with the conversation. Answers come from the `assistant`
 // Edge Function with the person's own permissions; reports are shown exactly as the database returned them.
@@ -97,7 +98,8 @@ export function AssistantDialog({ open, onClose, initialQuestion, onInitialSent 
     <Modal open={open} onClose={onClose} labelledBy="asst-h" wide>
       <div className="asst">
         <header className="modal__head asst__head">
-          <div>
+          <AssistantAvatar size="lg" />
+          <div className="asst__title">
             <h2 className="modal__title" id="asst-h">Asistente</h2>
             <p className="hint">Consulta tus datos; por ahora no cambia nada.</p>
           </div>
@@ -114,7 +116,10 @@ export function AssistantDialog({ open, onClose, initialQuestion, onInitialSent 
         <div className="asst__log" aria-live="polite" ref={log}>
           {chat.items.length === 0 && !busy && (
             <div className="asst__empty">
-              <p>Pregúntame por tus {role === 'alumno' ? 'pagos, tu asistencia o el horario' : 'alumnos, pagos y asistencia'}, pídeme un informe o cómo se hace algo en la app.</p>
+              <div className="asst__turn">
+                <AssistantAvatar />
+                <p className="asst__hello">Pregúntame por tus {role === 'alumno' ? 'pagos, tu asistencia o el horario' : 'alumnos, pagos y asistencia'}, pídeme un informe o cómo se hace algo en la app.</p>
+              </div>
               <div className="pick-chips">
                 {suggestions.map((s) => <button key={s} type="button" className="pick-chip" onClick={() => void send(s)}>{s}</button>)}
               </div>
@@ -123,7 +128,7 @@ export function AssistantDialog({ open, onClose, initialQuestion, onInitialSent 
           {chat.items.map((it) => (it.who === 'me'
             ? <p key={it.id} className="asst__q m-in">{it.text}</p>
             : <Answer key={it.id} item={it} onGo={go} />))}
-          {busy && <p className="asst__busy hint m-fade" role="status"><span className="asst__dots" aria-hidden="true"><i /><i /><i /></span> Buscando en tu escuela…</p>}
+          {busy && <div className="asst__turn asst__busy m-fade"><AssistantAvatar /><p className="hint" role="status"><span className="asst__dots" aria-hidden="true"><i /><i /><i /></span> Buscando en tu escuela…</p></div>}
         </div>
 
         {error && <p className="alert" role="alert">{error}</p>}
@@ -148,22 +153,25 @@ function Rich({ parts }: { parts: Part[] }) {
 
 function Answer({ item, onGo }: { item: Item; onGo: (path: string) => void }) {
   return (
-    <div className="asst__a m-in">
-      {blocksOf(item.text).map((b, i) => (b.kind === 'p'
-        ? <p key={i}>{b.lines.map((l, j) => <span key={j} className="asst__line"><Rich parts={l} /></span>)}</p>
-        : b.kind === 'ul'
-          ? <ul key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ul>
-          : <ol key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ol>))}
-      {item.tables?.map((t, i) => <Report key={i} table={t} id={`${item.id}.${i}`} />)}
-      {item.links && item.links.length > 0 && (
-        <div className="asst__links">
-          {item.links.map((l) => (
-            <button key={l.path} type="button" className="btn btn--ghost" onClick={() => onGo(l.path)}>
-              Llévame a {l.label} <Icon name="arrow" size={16} />
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="asst__turn m-in">
+      <AssistantAvatar />
+      <div className="asst__a">
+        {blocksOf(item.text).map((b, i) => (b.kind === 'p'
+          ? <p key={i}>{b.lines.map((l, j) => <span key={j} className="asst__line"><Rich parts={l} /></span>)}</p>
+          : b.kind === 'ul'
+            ? <ul key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ul>
+            : <ol key={i}>{b.items.map((l, j) => <li key={j}><Rich parts={l} /></li>)}</ol>))}
+        {item.tables?.map((t, i) => <Report key={i} table={t} id={`${item.id}.${i}`} />)}
+        {item.links && item.links.length > 0 && (
+          <div className="asst__links">
+            {item.links.map((l) => (
+              <button key={l.path} type="button" className="btn btn--ghost" onClick={() => onGo(l.path)}>
+                Llévame a {l.label} <Icon name="arrow" size={16} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

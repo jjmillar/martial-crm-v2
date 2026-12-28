@@ -7,6 +7,10 @@
 .asst__head {
   align-items: flex-start;
 }
+.asst__title {
+  flex: 1;
+  min-width: 0;
+}
 .asst__head .hint {
   margin: 4px 0 0;
   max-width: 52ch;
@@ -44,6 +48,36 @@
 .asst__empty p {
   margin: 0;
   max-width: 56ch;
+}
+
+/* The robot is the one talking: its head sits beside the greeting, every answer and the wait (the person's own
+   questions stay as plain bubbles on the right) */
+.asst__turn {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.asst__turn > .asst__a,
+.asst__hello {
+  padding-top: 4px;
+}
+.asst__empty .pick-chips {
+  padding-left: 44px;
+}
+.asst-avatar {
+  --asst-fab-bg: var(--accent-solid);
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--asst-fab-bg);
+}
+.asst-avatar--lg {
+  width: 44px;
+  height: 44px;
 }
 
 .asst__q {
@@ -156,10 +190,11 @@
   gap: 6px;
 }
 
-.asst__busy {
+.asst__busy p {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 32px;
   margin: 0;
 }
 .asst__dots {
@@ -234,6 +269,9 @@
   }
   .asst__q {
     max-width: 88%;
+  }
+  .asst__empty .pick-chips {
+    padding-left: 0;
   }
 }
 
