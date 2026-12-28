@@ -1,15 +1,20 @@
-// The assistant's mark (odd/tasks/asistente-globo.md S3): an original sparkle (a large four-point star and a small one)
-// with a black belt tied across the lower part of the bubble, the martial touch. Drawn for Código Marcial on a 56 grid so
-// it fills the round button; the button's own background shows through (hover tint keeps working). Not Anthropic's logo.
+// The assistant's mark (odd/tasks/asistente-globo.md S3): a fighter robot's head (antenna, bolted ears, LED eyes and a
+// grille mouth) with a black headband tied at the side, the martial touch. Drawn on a 56 grid so it fills the round
+// button; eyes and mouth take the button's own colour (so the hover tint reaches them). Original drawing.
 export function AssistantMark() {
   return (
     <svg className="asst-mark" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
-      <path className="asst-mark__star" d="M26 8C28.2 18.8 28.2 18.8 39 21 28.2 23.2 28.2 23.2 26 34 23.8 23.2 23.8 23.2 13 21 23.8 18.8 23.8 18.8 26 8Z" />
-      <path className="asst-mark__mini" d="M38 7.4C38.8 11.2 38.8 11.2 42.6 12 38.8 12.8 38.8 12.8 38 16.6 37.2 12.8 37.2 12.8 33.4 12 37.2 11.2 37.2 11.2 38 7.4Z" />
-      <rect className="asst-mark__belt" x="0" y="36" width="56" height="5.5" />
-      <path className="asst-mark__stitch" d="M0 37.8H56" />
-      <rect className="asst-mark__knot" x="24.5" y="34.8" width="7" height="7.9" rx="1.6" />
-      <path className="asst-mark__knot" d="M25.6 42.1 21.8 50.5 25 51.3 27.6 42.7ZM30.4 42.1 34.2 50.5 31 51.3 28.4 42.7Z" />
+      <path className="asst-mark__antenna" d="M28 20V13.5" />
+      <circle className="asst-mark__head" cx="28" cy="12" r="2.7" />
+      <rect className="asst-mark__head" x="8" y="31" width="4.5" height="9" rx="1.6" />
+      <rect className="asst-mark__head" x="43.5" y="31" width="4.5" height="9" rx="1.6" />
+      <rect className="asst-mark__head" x="12" y="20" width="32" height="26" rx="6" />
+      <rect className="asst-mark__band" x="12" y="23.5" width="32" height="5" />
+      <path className="asst-mark__tails" d="M44 24.2 51 20.5 52.4 23.3 45 27ZM44 26.2 50.6 29.4 49.3 32.2 43.4 28.6Z" />
+      <rect className="asst-mark__eye" x="17.5" y="31" width="7" height="6" rx="2" />
+      <rect className="asst-mark__eye" x="31.5" y="31" width="7" height="6" rx="2" />
+      <rect className="asst-mark__eye" x="21" y="40" width="14" height="3" rx="1.5" />
+      <path className="asst-mark__grille" d="M25.7 40V43M30.3 40V43" />
     </svg>
   )
 }
