@@ -68,21 +68,22 @@ describe('Asistente', () => {
     expect(forget).toHaveBeenCalledWith('t9')
   })
 
-  it('the robot speaks: its head heads the pop-up, the greeting, each answer and the wait', async () => {
+  it('the robot speaks in speech bubbles: one robot per turn, none in the title', async () => {
     let done: (v: unknown) => void = () => {}
     ask.mockReturnValue(new Promise((r) => { done = r }))
     const { container } = open()
-    const heads = () => container.querySelectorAll('.asst-avatar .asst-mark')
-    expect(container.querySelector('.asst__head .asst-avatar')).toBeTruthy()
-    expect(container.querySelector('.asst__empty .asst-avatar')).toBeTruthy()
+    expect(container.querySelector('.asst__head .asst-avatar')).toBeNull()
+    expect(container.querySelectorAll('.asst-avatar')).toHaveLength(1)
+    expect(container.querySelector('.asst__empty .asst__turn .asst__say')?.textContent).toMatch(/no cambio nada/)
     fireEvent.click(screen.getByRole('button', { name: '¿Cómo va el mes?' }))
     expect(await screen.findByRole('status')).toBeTruthy()
     expect(container.querySelector('.asst__busy .asst-avatar')).toBeTruthy()
+    expect(container.querySelector('.asst__busy .asst__say')).toBeTruthy()
     done({ thread_id: 't3', reply: { text: 'Va bien.', tables: [], links: [] } })
     await screen.findByText('Va bien.')
-    expect(container.querySelector('.asst__turn .asst-avatar')).toBeTruthy()
-    expect(container.querySelector('.asst__turn .asst__a')?.textContent).toMatch('Va bien.')
-    for (const h of heads()) expect(h.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.asst__turn .asst__say')?.textContent).toMatch('Va bien.')
+    expect(container.querySelectorAll('.asst-avatar')).toHaveLength(1)
+    for (const h of container.querySelectorAll('.asst-avatar .asst-mark')) expect(h.getAttribute('aria-hidden')).toBe('true')
   })
 
   it('a first question from Inicio is sent when it opens', async () => {
