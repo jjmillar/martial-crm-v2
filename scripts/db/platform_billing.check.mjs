@@ -1,4 +1,4 @@
-// Paying Martial CRM: the customer (owner) opens a charge for a plan, applies the operator's discount codes, reports
+// Paying Código Marcial: the customer (owner) opens a charge for a plan, applies the operator's discount codes, reports
 // the transfer; the operator confirms it and the subscription is active until the period end. Customers never read
 // codes, other customers' charges or the plan table; the operator needs aal2.
 import { boot, newUser, as, tryAs, check, report } from './harness.mjs'
@@ -32,7 +32,7 @@ check('owner still cannot read the plan table', (await as(db, OWNER, `select cou
 check('owner cannot read the platform settings table', (await as(db, OWNER, `select count(*)::int c from public.platform_settings`)).rows[0].c === 0)
 check('owner cannot change the transfer data', (await tryAs(db, OWNER, `update public.platform_settings set transfer_account_number='1'`)).affected !== 1)
 check('operator without aal2 cannot change it', (await tryAs(db, OP, `update public.platform_settings set transfer_account_number='1'`)).affected !== 1)
-const setT = await tryAs(db, OP, `update public.platform_settings set transfer_bank='Banco Estado', transfer_account_number='123456', transfer_holder='Martial CRM SpA', transfer_rut='76.123.456-7', transfer_email='pagos@example.com'`, [], AAL2)
+const setT = await tryAs(db, OP, `update public.platform_settings set transfer_bank='Banco Estado', transfer_account_number='123456', transfer_holder='Código Marcial SpA', transfer_rut='76.123.456-7', transfer_email='pagos@example.com'`, [], AAL2)
 check('operator sets the transfer data', setT.ok && setT.affected === 1, setT.err)
 check('owner now sees the transfer data', (await as(db, OWNER, `select public.my_subscription() s`)).rows[0].s.transfer?.account_number === '123456')
 

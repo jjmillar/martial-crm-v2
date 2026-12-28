@@ -20,7 +20,7 @@ export function StudentProfilePage({ p }: { p: StudentProfile | null }) {
       <div className="school-page school-page--empty">
         <h1>Perfil no disponible</h1>
         <p className="hint">Este perfil no existe o su dueño lo tiene oculto.</p>
-        <Link className="btn" to="/">Ir a Martial CRM</Link>
+        <Link className="btn" to="/">Ir a Código Marcial</Link>
       </div>
     )
   }
@@ -108,7 +108,7 @@ export function StudentProfilePage({ p }: { p: StudentProfile | null }) {
 
       <footer className="sp-footer">
         <span>{schoolHref ? <a href={schoolHref}>{s.name}</a> : s.name}{s.city ? ` · ${s.city}` : ''}</span>
-        <Link to="/">Hecho con Martial CRM</Link>
+        <Link to="/">Hecho con Código Marcial</Link>
       </footer>
     </div>
   )

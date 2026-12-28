@@ -630,14 +630,8 @@
     cursor: default;
   }
   .sidebar__crm .wordmark svg {
-    width: 16px;
+    width: 20px;
     height: 16px;
-  }
-  .sidebar__crm .wordmark svg rect {
-    fill: currentColor;
-  }
-  .sidebar__crm .wordmark svg circle {
-    display: none;
   }
 
   /* User: avatar, name and role, then theme and logout */
@@ -669,7 +663,7 @@
   }
 }
 
-/* ---------- My photo (phones: top left, instead of the old "Martial CRM · school" bar) ---------- */
+/* ---------- My photo (phones: top left, instead of the old "Código Marcial · school" bar) ---------- */
 .me-chip {
   display: none;
 }

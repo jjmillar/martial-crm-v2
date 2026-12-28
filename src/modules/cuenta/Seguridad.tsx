@@ -31,7 +31,7 @@ export function Seguridad() {
     mutationFn: async () => {
       // Clean up a half-finished enrollment first (one authenticator per account).
       for (const f of factors.data ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
-      const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Martial CRM ${Date.now()}` })
+      const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Código Marcial ${Date.now()}` })
       if (error) throw new Error('No se pudo iniciar la activación. Intenta de nuevo.')
       return { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret }
     },

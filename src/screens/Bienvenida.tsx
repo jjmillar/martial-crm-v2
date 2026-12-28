@@ -65,7 +65,7 @@ export function Bienvenida() {
           <form className="auth__card card rise" onSubmit={onSubmit} noValidate>
             <div className="auth__head">
               <h1>{profile?.full_name ? `Hola, ${profile.full_name.split(' ')[0]}` : 'Crea tu contraseña'}</h1>
-              <p className="hint">Elige una contraseña para entrar a Martial CRM.</p>
+              <p className="hint">Elige una contraseña para entrar a Código Marcial.</p>
             </div>
             <div className="field">
               <label htmlFor="new-password">Nueva contraseña</label>

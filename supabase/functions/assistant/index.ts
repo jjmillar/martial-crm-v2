@@ -102,7 +102,7 @@ serveWithCors(async (req: Request) => {
       const said = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('\n').trim()
       if (said) text = text ? `${text}\n\n${said}` : said
 
-      if (res.stop_reason === 'refusal') { text = 'No puedo ayudarte con eso. Pregúntame sobre tu escuela o sobre cómo usar Martial CRM.'; break }
+      if (res.stop_reason === 'refusal') { text = 'No puedo ayudarte con eso. Pregúntame sobre tu escuela o sobre cómo usar Código Marcial.'; break }
       if (res.stop_reason === 'max_tokens') { text = text || 'La respuesta salió demasiado larga. Pide algo más acotado (un mes, un alumno).'; break }
       if (res.stop_reason !== 'tool_use') break
       if (round >= MAX_ROUNDS) { text = text || 'Necesité demasiados pasos para eso. ¿Puedes pedirlo más acotado?'; break }

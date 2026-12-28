@@ -129,7 +129,7 @@ function Correos({ schoolId }: { schoolId: string }) {
   return (
     <>
       <div className="ajustes__section-head">
-        <p className="hint">Invitaciones, avisos de pago e informativos salen desde Martial CRM. Envíate uno de prueba para revisar cómo llega.</p>
+        <p className="hint">Invitaciones, avisos de pago e informativos salen desde Código Marcial. Envíate uno de prueba para revisar cómo llega.</p>
         <button className="btn" type="button" onClick={() => test.mutate()} disabled={test.isPending}>
           <Icon name="mail" size={16} /> {test.isPending ? 'Enviando…' : 'Enviarme un correo de prueba'}
         </button>

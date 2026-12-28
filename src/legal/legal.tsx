@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '../lib/nav'
 
-// Términos y condiciones + Política de privacidad of Martial CRM.
+// Términos y condiciones + Política de privacidad of Código Marcial.
 // Base: Ley 19.628 as amended by Ley 21.719 (Protección de Datos Personales, in force since 2026-12-01), Ley 19.496
 // (consumer protection) and current global practice (GDPR-style roles, layered summary, plain language, versioning).
 //
@@ -15,7 +15,7 @@ export const TERMS_DATE = '24 de noviembre de 2026'
  * identity and a contact channel). Empty fields are shown as "se publicará aquí".
  */
 export const PROVIDER = {
-  name: 'Martial CRM',
+  name: 'Código Marcial',
   legalName: '',
   rut: '',
   address: '',
@@ -49,25 +49,25 @@ export function Terminos() {
   return (
     <>
       <Summary>
-        <li>Martial CRM es un sistema para que academias de artes marciales administren alumnos, clases, asistencia y pagos.</li>
+        <li>Código Marcial es un sistema para que academias de artes marciales administren alumnos, clases, asistencia y pagos.</li>
         <li>Cada escuela es dueña de los datos de sus alumnos y decide sobre ellos; nosotros los guardamos y procesamos por encargo suyo.</li>
         <li>No vendemos datos ni mostramos publicidad. Lo público (landing y perfil público del alumno) solo muestra lo que se elige mostrar.</li>
-        <li>Los pagos entre alumnos y escuelas son entre ellos: Martial CRM no recibe ese dinero.</li>
+        <li>Los pagos entre alumnos y escuelas son entre ellos: Código Marcial no recibe ese dinero.</li>
         <li>Puedes cerrar tu cuenta cuando quieras y pedir una copia de tus datos.</li>
       </Summary>
 
       <h2>1. Quiénes somos y aceptación</h2>
-      <p>Estos términos regulan el uso de Martial CRM (la «Plataforma»). Al crear una cuenta declaras que los leíste y los aceptas, junto con la <Link to="/privacidad">Política de privacidad</Link>. Si no estás de acuerdo, no crees la cuenta.</p>
+      <p>Estos términos regulan el uso de Código Marcial (la «Plataforma»). Al crear una cuenta declaras que los leíste y los aceptas, junto con la <Link to="/privacidad">Política de privacidad</Link>. Si no estás de acuerdo, no crees la cuenta.</p>
       <Contact />
 
       <h2>2. Quién es quién</h2>
       <ul>
-        <li><strong>CEO o dueño:</strong> la persona o empresa que contrata Martial CRM y crea una o más escuelas.</li>
+        <li><strong>CEO o dueño:</strong> la persona o empresa que contrata Código Marcial y crea una o más escuelas.</li>
         <li><strong>Escuela:</strong> cada academia creada por un CEO. Es la <strong>responsable</strong> de los datos de sus alumnos, equipo y apoderados.</li>
         <li><strong>Equipo:</strong> administradores y profesores invitados por la escuela.</li>
         <li><strong>Alumno:</strong> quien se registra desde la página de su escuela o es inscrito por ella.</li>
         <li><strong>Apoderado:</strong> padre, madre o representante legal que gestiona la cuenta de un alumno menor de edad.</li>
-        <li><strong>Martial CRM:</strong> entrega la Plataforma. Es responsable de los datos de las cuentas de CEO y <strong>encargado</strong> (procesa por cuenta de la escuela) de los datos de cada escuela.</li>
+        <li><strong>Código Marcial:</strong> entrega la Plataforma. Es responsable de los datos de las cuentas de CEO y <strong>encargado</strong> (procesa por cuenta de la escuela) de los datos de cada escuela.</li>
       </ul>
 
       <h2>3. Tu cuenta</h2>
@@ -84,7 +84,7 @@ export function Terminos() {
         <li>Pedir solo los datos necesarios para inscribir, enseñar y cobrar, e informar a sus alumnos para qué los usa.</li>
         <li>Contar con una base legal para tratarlos (por ejemplo, el contrato de clases o el consentimiento) y, para menores de 14 años, el consentimiento de sus padres o representantes.</li>
         <li>Dar acceso solo a las personas de su equipo que lo necesitan, con el rol que corresponde.</li>
-        <li>Responder las solicitudes de sus alumnos sobre sus datos (acceso, rectificación, supresión, etc.). Martial CRM la ayuda con las herramientas de la Plataforma.</li>
+        <li>Responder las solicitudes de sus alumnos sobre sus datos (acceso, rectificación, supresión, etc.). Código Marcial la ayuda con las herramientas de la Plataforma.</li>
         <li>No subir datos sensibles (salud, por ejemplo) salvo que sean imprescindibles y cuente con el consentimiento expreso del titular.</li>
       </ul>
 
@@ -99,28 +99,28 @@ export function Terminos() {
       <p>Podemos suspender una cuenta que incumpla estas reglas, avisando la causa salvo que la ley o la seguridad lo impidan.</p>
 
       <h2>6. Contenido y propiedad intelectual</h2>
-      <p>Lo que subes (logos, fotos, textos, comprobantes) sigue siendo tuyo o de tu escuela. Nos das solo el permiso necesario para guardarlo y mostrarlo dentro del servicio, por ejemplo en la landing de tu escuela. El software, el diseño y la marca Martial CRM son nuestros; no puedes copiarlos ni revenderlos.</p>
+      <p>Lo que subes (logos, fotos, textos, comprobantes) sigue siendo tuyo o de tu escuela. Nos das solo el permiso necesario para guardarlo y mostrarlo dentro del servicio, por ejemplo en la landing de tu escuela. El software, el diseño y la marca Código Marcial son nuestros; no puedes copiarlos ni revenderlos.</p>
 
       <h2>7. Planes, precios y pagos</h2>
       <ul>
-        <li>El CEO contrata un plan de Martial CRM. El precio, lo que incluye y su periodicidad se informan antes de contratar. Cambios de precio se avisan con al menos 30 días de anticipación.</li>
+        <li>El CEO contrata un plan de Código Marcial. El precio, lo que incluye y su periodicidad se informan antes de contratar. Cambios de precio se avisan con al menos 30 días de anticipación.</li>
         <li>Si la suscripción se suspende o termina, las escuelas quedan cerradas, pero los datos se conservan para que puedas reactivarlas o exportarlos, según la Política de privacidad.</li>
-        <li>Las mensualidades, matrículas y otros cobros de la escuela a sus alumnos son una relación entre ellos. Martial CRM no recibe ni retiene ese dinero, y la escuela es responsable de sus precios, descuentos, boletas y devoluciones.</li>
+        <li>Las mensualidades, matrículas y otros cobros de la escuela a sus alumnos son una relación entre ellos. Código Marcial no recibe ni retiene ese dinero, y la escuela es responsable de sus precios, descuentos, boletas y devoluciones.</li>
         <li>Cuando corresponda, se aplican los derechos de la Ley 19.496 sobre protección de los derechos de los consumidores.</li>
       </ul>
 
       <h2>8. Disponibilidad y cambios del servicio</h2>
-      <p>Trabajamos para que Martial CRM esté siempre disponible, pero puede haber interrupciones por mantención o por fallas de terceros. Podemos mejorar, cambiar o retirar funciones; si un cambio quita algo importante de tu plan, te avisaremos antes.</p>
+      <p>Trabajamos para que Código Marcial esté siempre disponible, pero puede haber interrupciones por mantención o por fallas de terceros. Podemos mejorar, cambiar o retirar funciones; si un cambio quita algo importante de tu plan, te avisaremos antes.</p>
 
       <h2>9. Responsabilidad</h2>
       <ul>
-        <li>Martial CRM es una herramienta de gestión. Las clases, la práctica de artes marciales, la seguridad en el dojo y las graduaciones son responsabilidad de cada escuela.</li>
+        <li>Código Marcial es una herramienta de gestión. Las clases, la práctica de artes marciales, la seguridad en el dojo y las graduaciones son responsabilidad de cada escuela.</li>
         <li>Respondemos por los daños que causemos por culpa o dolo, incluido el incumplimiento de nuestras obligaciones de seguridad de datos. Fuera de eso, y en la medida que la ley lo permita, nuestra responsabilidad frente al CEO se limita a lo pagado por el servicio en los últimos 12 meses.</li>
         <li>Nada de esto limita los derechos irrenunciables que te otorgan las leyes chilenas.</li>
       </ul>
 
       <h2>10. Término de la cuenta</h2>
-      <p>Puedes dejar de usar Martial CRM cuando quieras. El CEO puede pedir la exportación de los datos de sus escuelas antes de cerrar. El alumno que deja una escuela puede pedirle a ella o a nosotros la supresión de sus datos, salvo los que la escuela deba conservar por ley (por ejemplo, registros de pagos).</p>
+      <p>Puedes dejar de usar Código Marcial cuando quieras. El CEO puede pedir la exportación de los datos de sus escuelas antes de cerrar. El alumno que deja una escuela puede pedirle a ella o a nosotros la supresión de sus datos, salvo los que la escuela deba conservar por ley (por ejemplo, registros de pagos).</p>
 
       <h2>11. Cambios a estos términos</h2>
       <p>Si cambiamos estos términos de forma relevante, publicaremos la nueva versión con su fecha y te avisaremos dentro de la Plataforma o por correo antes de que rija. Para cambios importantes te pediremos aceptarlos de nuevo.</p>
@@ -142,12 +142,12 @@ export function Privacidad() {
         <li>Puedes pedir acceso, corrección, eliminación, portabilidad, oposición o bloqueo de tus datos, gratis.</li>
       </Summary>
 
-      <p>Esta política explica cómo se tratan los datos personales en Martial CRM, conforme a la Ley N° 19.628 sobre Protección de la Vida Privada, modificada por la Ley N° 21.719, y a los principios de licitud y lealtad, finalidad, proporcionalidad, calidad, responsabilidad, seguridad, transparencia y confidencialidad.</p>
+      <p>Esta política explica cómo se tratan los datos personales en Código Marcial, conforme a la Ley N° 19.628 sobre Protección de la Vida Privada, modificada por la Ley N° 21.719, y a los principios de licitud y lealtad, finalidad, proporcionalidad, calidad, responsabilidad, seguridad, transparencia y confidencialidad.</p>
 
       <h2>1. Quién es responsable</h2>
       <ul>
-        <li><strong>Datos de tu escuela</strong> (alumnos, apoderados, equipo, clases, asistencia, pagos): el responsable es la <strong>escuela</strong>. Martial CRM actúa como <strong>encargado</strong>: los trata solo para prestarle el servicio y según sus instrucciones.</li>
-        <li><strong>Datos de las cuentas de CEO y de uso de la Plataforma:</strong> el responsable es Martial CRM.</li>
+        <li><strong>Datos de tu escuela</strong> (alumnos, apoderados, equipo, clases, asistencia, pagos): el responsable es la <strong>escuela</strong>. Código Marcial actúa como <strong>encargado</strong>: los trata solo para prestarle el servicio y según sus instrucciones.</li>
+        <li><strong>Datos de las cuentas de CEO y de uso de la Plataforma:</strong> el responsable es Código Marcial.</li>
       </ul>
       <Contact />
 
@@ -167,7 +167,7 @@ export function Privacidad() {
 
       <h2>3. Para qué y con qué base legal</h2>
       <ul>
-        <li><strong>Prestar el servicio y administrar tu inscripción</strong> (clases, asistencia, pagos, graduaciones): ejecución del contrato con la escuela o con Martial CRM.</li>
+        <li><strong>Prestar el servicio y administrar tu inscripción</strong> (clases, asistencia, pagos, graduaciones): ejecución del contrato con la escuela o con Código Marcial.</li>
         <li><strong>Seguridad, prevención de fraude y registro de actividad:</strong> interés legítimo y nuestra obligación legal de proteger los datos.</li>
         <li><strong>Correos del servicio</strong> (invitaciones, recuperación de contraseña, avisos de la escuela): ejecución del contrato.</li>
         <li><strong>Perfil público del alumno:</strong> tu consentimiento. Está apagado por defecto y lo puedes apagar cuando quieras.</li>

@@ -1,4 +1,4 @@
-# Martial CRM
+# Código Marcial
 
 CRM for martial arts academies: students, classes, attendance, payments and a public page per school. Spanish UI, mobile first.
 

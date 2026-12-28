@@ -87,7 +87,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
         <h2 id="op-inv-h">Invitar administrador</h2>
         <button type="button" className="icon-btn" onClick={onDone} aria-label="Cerrar"><Icon name="close" /></button>
       </div>
-      <p className="hint ops-modal__lead">Le llega un correo para crear su contraseña. Usa un correo que no tenga cuenta en Martial CRM.</p>
+      <p className="hint ops-modal__lead">Le llega un correo para crear su contraseña. Usa un correo que no tenga cuenta en Código Marcial.</p>
       <div className="form-grid">
         <div className="field field--wide">
           <label htmlFor="op-email">Correo</label>

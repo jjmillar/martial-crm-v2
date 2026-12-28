@@ -197,7 +197,7 @@ async function drawPoster(c: HTMLCanvasElement, url: string, school: School) {
   g.fillText('Funciona desde 1 hora antes de la clase hasta que termina', W / 2, 1610)
   g.font = '600 28px Inter, system-ui, sans-serif'
   g.fillStyle = '#9a9aa4'
-  g.fillText('Martial CRM', W / 2, 1690)
+  g.fillText('Código Marcial', W / 2, 1690)
 }
 
 function fitText(g: CanvasRenderingContext2D, text: string, x: number, y: number, max: number) {

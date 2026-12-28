@@ -41,7 +41,7 @@ import { Providers } from './providers'
 const interTight = Inter_Tight({ subsets: ['latin'], display: 'swap', variable: '--font-inter-tight' })
 
 export const metadata: Metadata = {
-  title: 'Martial CRM',
+  title: 'Código Marcial',
   description: 'CRM para academias de artes marciales: alumnos, clases, asistencia y pagos en un solo lugar.',
   icons: { icon: '/favicon.svg' },
 }

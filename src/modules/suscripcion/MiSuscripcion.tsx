@@ -17,7 +17,7 @@ const limitText = (n: number | null, used: number, one: string, many: string) =>
   n ? `${used} de ${n} ${n === 1 ? one : many}` : `${used} ${used === 1 ? one : many} · sin límite`
 
 /**
- * Ajustes → Mi cuenta → "Mi suscripción" (the CEO): the Martial CRM plan they have, its state and limits, and paying
+ * Ajustes → Mi cuenta → "Mi suscripción" (the CEO): the Código Marcial plan they have, its state and limits, and paying
  * the next period by bank transfer, like students pay their school: pick the plan, apply a code, transfer, "Ya
  * transferí"; the platform confirms it. Also on the "suscripción suspendida" screen, so a blocked customer can pay.
  */
@@ -46,7 +46,7 @@ function Status({ s }: { s: MySubscription }) {
     <section className={`card mysub__plan${warn ? ' is-warn' : ''}`} aria-label="Tu plan">
       <div className="mysub__plan-head">
         <div>
-          <span className="hint">Tu plan de Martial CRM</span>
+          <span className="hint">Tu plan de Código Marcial</span>
           <h3>{s.plan?.name ?? 'Sin plan'}</h3>
         </div>
         {s.status && <span className={`tag tag--sub-${s.status}`}>{subStatusLabel[s.status]}</span>}
@@ -134,11 +134,11 @@ function Pay({ s, open, refresh }: { s: MySubscription; open: Invoice | null; re
           )}
           {s.transfer ? (
             <TransferData t={{ bank: s.transfer.bank, type: s.transfer.account_type, number: s.transfer.account_number, holder: s.transfer.holder, rut: s.transfer.rut, email: s.transfer.email }}
-              amount={open.amount} concept={`Martial CRM ${open.plan_name}`}>
+              amount={open.amount} concept={`Código Marcial ${open.plan_name}`}>
               <p className="hint">Transfiere <b>{formatCLP(open.amount)}</b> a esta cuenta y después presiona <b>Ya transferí</b>.</p>
             </TransferData>
           ) : (
-            <p className="alert" role="alert">Aún no están los datos de transferencia de Martial CRM. Escríbenos para pagar.</p>
+            <p className="alert" role="alert">Aún no están los datos de transferencia de Código Marcial. Escríbenos para pagar.</p>
           )}
           <div className="field">
             <label htmlFor="mysub-ref">N° de operación o comentario (opcional)</label>

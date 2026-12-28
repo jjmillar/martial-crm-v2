@@ -7,7 +7,7 @@ type Params = { params: Promise<{ slug: string; handle: string }> }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug, handle } = await params
   const p = await fetchStudentProfile(slug, handle)
-  if (!p) return { title: 'Perfil no disponible · Martial CRM', robots: { index: false } }
+  if (!p) return { title: 'Perfil no disponible · Código Marcial', robots: { index: false } }
   const title = `${p.name} · ${p.school.name}`
   const description = p.headline || p.bio || `${p.name}, alumno de ${p.school.name}.`
   return {

@@ -66,7 +66,7 @@ export function EscuelasSection() {
   return (
     <div className="escuelas">
       <div className="ajustes__section-head">
-        <p className="hint">Toca una escuela para ver y editar sus datos. La escuela activa se elige bajo “Martial CRM”, arriba a la izquierda.</p>
+        <p className="hint">Toca una escuela para ver y editar sus datos. La escuela activa se elige bajo “Código Marcial”, arriba a la izquierda.</p>
         <button type="button" className="btn" onClick={openCreate}><Icon name="plus" size={16} /> Nueva escuela</button>
       </div>
 

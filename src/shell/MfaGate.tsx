@@ -49,7 +49,7 @@ export function MfaGate({ children }: { children: ReactNode }) {
           <div className="auth__head">
             <h1>Ingresa tu código</h1>
             <p className="auth__school">Verificación en dos pasos</p>
-            <p className="hint">Abre tu app de autenticación (Google Authenticator, Microsoft Authenticator, 1Password…) y escribe el código de Martial CRM.</p>
+            <p className="hint">Abre tu app de autenticación (Google Authenticator, Microsoft Authenticator, 1Password…) y escribe el código de Código Marcial.</p>
           </div>
           <div className="field">
             <label htmlFor="mfa-code">Código de 6 dígitos</label>

@@ -2,7 +2,7 @@ import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../lib/dates'
 import { normalizeCode, type CodeInput, type CodeLike } from '../descuentos/api'
 
-// Paying Martial CRM (migration 20261126000001_platform_billing). The customer (a school owner) reads their
+// Paying Código Marcial (migration 20261126000001_platform_billing). The customer (a school owner) reads their
 // subscription and pays by transfer; the platform operator confirms the transfers and manages the discount codes.
 // Untyped until the generated types include these tables and functions (scripts/regen-types.sh after the push).
 type Res<T> = Promise<{ data: T | null; error: { message: string } | null }>

@@ -231,7 +231,7 @@ function ProfesorForm({ teacher }: { teacher?: TeacherWithArts }) {
         </section>
 
         <section className="card form-section">
-          <h2>Cuenta en Martial CRM</h2>
+          <h2>Cuenta en Código Marcial</h2>
           <p className="hint">Opcional. Vincula al profesor con su cuenta de miembro para que más adelante tome asistencia con su propio usuario. Para crear la cuenta, invítalo desde Miembros.</p>
           {field('user_id', 'Cuenta vinculada', (
             <select id="t-user_id" className="input" value={form.user_id} onChange={(e) => set('user_id', e.target.value)}>

@@ -56,7 +56,7 @@ export function PlataformaPage() {
     <div className="plataforma">
       <header className="page-head">
         <h1>Suscripciones</h1>
-        <p className="hint">Los clientes de Martial CRM y el estado de su suscripción. Aquí no se ven datos de alumnos.</p>
+        <p className="hint">Los clientes de Código Marcial y el estado de su suscripción. Aquí no se ven datos de alumnos.</p>
       </header>
 
       {customers.isError && <p className="alert" role="alert">No se pudieron cargar los clientes. Vuelve a ingresar con tu código de verificación.</p>}
@@ -227,7 +227,7 @@ function PlansSection({ plans, loading }: { plans: PlatformPlan[]; loading: bool
     <section className="pp-section" aria-labelledby="planes-crm-h">
       <div className="pp-section__head">
         <div>
-          <h2 id="planes-crm-h">Planes de Martial CRM</h2>
+          <h2 id="planes-crm-h">Planes de Código Marcial</h2>
           <p className="hint">Lo que pagan las escuelas por usar el CRM.</p>
         </div>
         <button type="button" className="btn btn--ghost" onClick={() => edit(null)}><Icon name="plus" size={16} /> Nuevo plan</button>

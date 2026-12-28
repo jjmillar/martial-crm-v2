@@ -152,11 +152,11 @@ export function CuentaSections() {
   )
 }
 
-/** The CEO's Martial CRM subscription (plan, state, paying by transfer). */
+/** The CEO's Código Marcial subscription (plan, state, paying by transfer). */
 function SubscriptionAcc() {
   const q = useQuery({ queryKey: mySubKey, queryFn: fetchMySubscription })
   return (
-    <Acc id="suscripcion" icon="wallet" title="Mi suscripción" hint={q.data ? subSummary(q.data) : 'Tu plan de Martial CRM y sus pagos'}>
+    <Acc id="suscripcion" icon="wallet" title="Mi suscripción" hint={q.data ? subSummary(q.data) : 'Tu plan de Código Marcial y sus pagos'}>
       <MiSuscripcion />
     </Acc>
   )

@@ -180,7 +180,7 @@ export const TUTORIALS: Tutorial[] = [
   {
     id: 'suscripcion',
     title: 'Tu suscripción',
-    summary: 'Cómo sigues usando Martial CRM después de la prueba.',
+    summary: 'Cómo sigues usando Código Marcial después de la prueba.',
     audience: 'equipo',
     roles: ['ceo'],
     steps: [

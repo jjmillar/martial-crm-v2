@@ -924,6 +924,10 @@ button.date-pick__day:hover {
     display: inline-block;
     padding-block: 12px;
   }
+  /* The wordmark keeps its mark and name side by side */
+  .auth a.wordmark {
+    display: inline-flex;
+  }
 }
 @media (max-width: 760px), (pointer: coarse) {
   /* Components that pinned 40 px for desktop density */

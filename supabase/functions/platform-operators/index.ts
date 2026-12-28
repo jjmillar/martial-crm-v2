@@ -60,7 +60,7 @@ serveWithCors(async (req: Request) => {
       // operator never shares a session with school data.
       const { data: existing, error: findError } = await admin.rpc('find_user_id_by_email', { p_email: email })
       if (findError) { console.error('Lookup error:', findError); return json({ error: 'Error inesperado' }, 500) }
-      if (existing) return json({ error: 'Ese correo ya tiene una cuenta en Martial CRM. Usa un correo solo para administrar la plataforma.' }, 409)
+      if (existing) return json({ error: 'Ese correo ya tiene una cuenta en Código Marcial. Usa un correo solo para administrar la plataforma.' }, 409)
       const { data: taken } = await admin.from('platform_operators').select('user_id').eq('username', username).maybeSingle()
       if (taken) return json({ error: 'Ese nombre de usuario ya existe.' }, 409)
 

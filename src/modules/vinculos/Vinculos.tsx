@@ -96,7 +96,7 @@ export function StudentLinks({ student }: { student: Student }) {
         <div className="links__body">
           <strong>Acceso del alumno</strong>
           {student.user_id ? (
-            <span className="hint">Puede entrar a Martial CRM con {student.email ? <b>{student.email}</b> : 'su correo'} y ver su nivel, skills y asistencia.</span>
+            <span className="hint">Puede entrar a Código Marcial con {student.email ? <b>{student.email}</b> : 'su correo'} y ver su nivel, skills y asistencia.</span>
           ) : (
             <span className="hint">Sin acceso. Con una cuenta puede marcar su asistencia y ver su progreso.</span>
           )}
