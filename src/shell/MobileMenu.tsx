@@ -6,6 +6,7 @@ import { ThemeToggle } from '../ui/ThemeToggle'
 import { closeDialog } from '../ui/motion'
 import { SchoolSwitcher } from './SchoolSwitcher'
 import { useSchool } from '../lib/school'
+import { useAssistant } from '../modules/asistente/context'
 
 // Mobile navigation (S4): a draggable floating hamburger button that opens a sheet with every module,
 // plus account and logout. Released, it snaps to the nearest side edge; the position is remembered per device.
@@ -58,6 +59,7 @@ function spotToXY(s: Spot) {
 export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props) {
   const sheet = useRef<HTMLDialogElement>(null)
   const { schools } = useSchool()
+  const assistant = useAssistant()
   const { pathname } = useLocation()
   const [spot, setSpot] = useState<Spot>(loadSpot)
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
@@ -188,6 +190,12 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
                 {m.id === 'tareas' && pending > 0 && <span className="nav-badge sheet__badge">{pending}</span>}
               </NavLink>
             ))}
+            {assistant.available && (
+              <button type="button" className="sheet__link" aria-haspopup="dialog" onClick={() => { closeDialog(sheet.current); assistant.openAssistant() }}>
+                <Icon name="chat" size={22} />
+                <span>Asistente</span>
+              </button>
+            )}
           </nav>
 
           <div className="sheet__account">

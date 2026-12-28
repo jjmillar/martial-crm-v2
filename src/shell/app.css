@@ -143,6 +143,23 @@
   background: var(--surface);
 }
 
+/* The assistant entry is a button styled as a menu item (it opens a pop-up). */
+.nav__link--btn {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+button.sheet__link {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 .nav__link.active {
   color: var(--text);
   background: var(--surface-2);

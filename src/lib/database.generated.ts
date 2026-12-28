@@ -208,6 +208,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      assistant_threads: {
+        Row: {
+          created_at: string;
+          id: string;
+          input_tokens: number;
+          messages: Json;
+          output_tokens: number;
+          school_id: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          input_tokens?: number;
+          messages?: Json;
+          output_tokens?: number;
+          school_id?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          input_tokens?: number;
+          messages?: Json;
+          output_tokens?: number;
+          school_id?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       attendance: {
         Row: {
           by_qr: boolean;

@@ -179,7 +179,7 @@ export function Privacidad() {
       <ul>
         <li>Dentro de tu escuela, solo las personas con el rol que corresponde. Otras escuelas no ven nada de la tuya.</li>
         <li>En internet, solo lo que la escuela publica en su landing y lo que tú eliges mostrar en tu perfil público (nombre, cinturón, nivel, logros). Nunca RUT, dirección, fecha de nacimiento, correo ni teléfono.</li>
-        <li>Proveedores que nos ayudan a operar, con contrato y solo para eso: Supabase (base de datos, autenticación y archivos, alojados en São Paulo, Brasil), Netlify (alojamiento del sitio, Estados Unidos), Resend (envío de correos, Estados Unidos) Google Fonts (tipografía, que recibe la dirección IP de tu navegador) y OpenStreetMap (ubica en el mapa la dirección de la escuela; solo recibe esa dirección).</li>
+        <li>Proveedores que nos ayudan a operar, con contrato y solo para eso: Supabase (base de datos, autenticación y archivos, alojados en São Paulo, Brasil), Netlify (alojamiento del sitio, Estados Unidos), Resend (envío de correos, Estados Unidos), Anthropic (el asistente con IA, Estados Unidos; solo recibe la pregunta y los datos que tú puedes ver y que hacen falta para responderla, y no los usa para entrenar sus modelos), Google Fonts (tipografía, que recibe la dirección IP de tu navegador) y OpenStreetMap (ubica en el mapa la dirección de la escuela; solo recibe esa dirección).</li>
         <li>Autoridades, solo cuando la ley lo exige.</li>
       </ul>
 

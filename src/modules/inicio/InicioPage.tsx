@@ -16,6 +16,7 @@ import { listPayments, paymentsKey } from '../pagos/api'
 import { StudentHome } from '../portal/StudentPortal'
 import { useApprovalsCount } from '../tareas/api'
 import { useSessionPopup } from '../asistencia/SessionPopup'
+import { AskBar } from '../asistente/AskBar'
 import { LandingShortcut } from './LandingShortcut'
 
 async function weekAttendance(schoolId: string, from: string): Promise<number> {
@@ -83,6 +84,7 @@ function StaffHome() {
           {activeSchool ? <>{longDate(today)}{schools.length < 2 && <> · {activeSchool.name}</>}</> : 'Todavía no tienes una escuela seleccionada.'}
         </p>
         {role === 'ceo' && <Link className="btn btn--ghost tile__cta" to="/app/escuelas#escuelas">{schools.length} {schools.length === 1 ? 'escuela' : 'escuelas'} · Gestionar</Link>}
+        <AskBar placeholder="Pregúntale al asistente…" />
       </section>
 
       {pending > 0 && (

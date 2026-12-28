@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
-    "test:db": "node scripts/db/run.mjs"
+    "test:db": "node scripts/db/run.mjs",
+    "assistant:knowledge": "node --experimental-strip-types scripts/assistant-knowledge.mjs"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.10.2",
