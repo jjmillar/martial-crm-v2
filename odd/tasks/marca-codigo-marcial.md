@@ -27,3 +27,9 @@
 ## Log
 - T1: Wordmark.test.tsx first (name, accessible name, belt bar in #C8102E) plus a brand guard over app/, src/, public/, supabase/functions, supabase/templates and config.toml; RED observed (old mark, 50 files with the old name) → GREEN after the rename and the new CodeMark/favicon. Assistant knowledge regenerated.
 - T2: mocked screenshots landing 1440, login 390, app 1440, dark/light, favicon. Fix from the shots: on phones the login wordmark lost its gap because the touch-target rule `.auth a { display: inline-block }` beat `.wordmark` (pre-existing); `.auth a.wordmark` keeps it inline-flex.
+
+## 2026-12-28 · Firma negra en tema claro
+- Pedido: "el logo de codigo marcial en la version de tema claro debería ser negro y no gris".
+- RED (observado): captura app-1440-light → la firma del menú lateral usa --muted + opacidad 0.75 (gris).
+- Cambio: en `:root[data-theme='light']`, `.sidebar__crm .wordmark` usa --text y opacidad 1. Tema oscuro sin cambios.
+- GREEN: captura de nuevo en claro y oscuro.

@@ -633,6 +633,11 @@
     width: 20px;
     height: 16px;
   }
+  /* Light theme: the brand signature is black like the rest of the brand, not muted grey */
+  :root[data-theme='light'] .sidebar__crm .wordmark {
+    color: var(--text);
+    opacity: 1;
+  }
 
   /* User: avatar, name and role, then theme and logout */
   .sidebar--school .sidebar__end {
