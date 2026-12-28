@@ -236,3 +236,87 @@
     max-width: 88%;
   }
 }
+
+/* Floating assistant bubble (odd/tasks/asistente-globo.md). Accent fill + white sparkle, so it reads apart from the
+   menu button; same elevation as the menu button. Desktop: free and draggable. Mobile: stacked on the menu button. */
+.asst-fab {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, #fff 22%, transparent);
+  border-radius: 50%;
+  background: var(--accent-solid);
+  color: #fff;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--bg) 75%, transparent),
+    0 0 0 5px var(--line),
+    0 12px 32px rgb(0 0 0 / 0.4),
+    0 3px 8px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.asst-fab.is-ready {
+  transition: transform var(--dur) var(--ease-out), scale var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.asst-fab.is-dragging {
+  transition: scale var(--dur-fast) var(--ease);
+}
+.asst-fab:hover {
+  background: color-mix(in srgb, var(--accent-solid) 88%, #fff);
+}
+.asst-fab:active {
+  scale: 0.96;
+}
+.asst-fab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 7px;
+}
+.asst-fab svg path:last-child {
+  transform-origin: 19px 5px;
+  transition: scale var(--dur) var(--ease-out), rotate var(--dur) var(--ease-out);
+}
+.asst-fab:hover svg path:last-child {
+  scale: 1.25;
+  rotate: 45deg;
+}
+
+@media (min-width: 761px) {
+  .asst-fab--free {
+    display: grid;
+    cursor: grab;
+    touch-action: none;
+  }
+  .asst-fab--free.is-dragging {
+    cursor: grabbing;
+    scale: 1.08;
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--bg) 75%, transparent),
+      0 0 0 5px var(--accent),
+      0 22px 48px rgb(0 0 0 / 0.45),
+      0 6px 14px rgb(0 0 0 / 0.25);
+  }
+}
+@media (max-width: 760px) {
+  .asst-fab--stack {
+    display: grid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asst-fab,
+  .asst-fab.is-ready,
+  .asst-fab svg path {
+    transition: none;
+  }
+}
+@media print {
+  .asst-fab {
+    display: none !important;
+  }
+}

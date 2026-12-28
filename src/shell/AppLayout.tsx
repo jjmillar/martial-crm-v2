@@ -18,7 +18,6 @@ import { usePendingCount } from '../modules/tareas/api'
 import { GuidedTour } from '../modules/ayuda/GuidedTour'
 import { StudentTour } from '../modules/ayuda/StudentTour'
 import { AssistantProvider } from '../modules/asistente/AssistantProvider'
-import { useAssistant } from '../modules/asistente/context'
 
 /** 'Academia Norte Jiu-jitsu' → 'AN' */
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
@@ -28,17 +27,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
 }
 
 /** Desktop: the assistant sits under the menu, as one more entry (it opens a pop-up, not a page). */
-function AssistantEntry() {
-  const { available, openAssistant } = useAssistant()
-  if (!available) return null
-  return (
-    <button type="button" className="nav__link nav__link--btn" onClick={() => openAssistant()} aria-haspopup="dialog">
-      <Icon name="chat" />
-      <span>Asistente</span>
-    </button>
-  )
-}
-
 function Layout({ children }: { children: ReactNode }) {
   const { profile, user, signOut } = useAuth()
   const { role, loading, activeSchool, myStudent } = useSchool()
@@ -83,7 +71,6 @@ function Layout({ children }: { children: ReactNode }) {
                 {m.id === 'tareas' && pending > 0 && <span className="nav-badge" aria-label={`${pending} pendientes`}>{pending}</span>}
               </NavLink>
             ))}
-            <AssistantEntry />
           </nav>
         </div>
 
