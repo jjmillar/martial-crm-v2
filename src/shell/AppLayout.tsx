@@ -100,7 +100,7 @@ function Layout({ children }: { children: ReactNode }) {
           {/* No role anywhere yet (e.g. a self-signup waiting for approval): one screen instead of empty pages. */}
           <PageMotion>{!loading && !role ? <PendingSignup /> : children}</PageMotion>
         </main>
-        <footer className="app-footer">© {year} Martial CRM</footer>
+        <footer className="app-footer">© {year} Código Marcial</footer>
       </div>
 
       {/* Mobile: draggable floating menu button + sheet with every module, account and logout */}

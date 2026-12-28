@@ -1,4 +1,4 @@
-/* Martial CRM design tokens: graphite in layers (shell ground, one work panel, cards), one grotesque,
+/* Código Marcial design tokens: graphite in layers (shell ground, one work panel, cards), one grotesque,
    soft radii, few lines, short motion. See DESIGN.md. */
 :root {
   --shell: #111113; /* the ground under the sidebar; the page sits on --bg as one panel */

@@ -5,8 +5,8 @@ import { fetchLanding, landingPhotoUrl } from '@/lib/landing-server'
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const s = await fetchLanding(slug)
-  if (!s) return { title: 'Página no disponible · Martial CRM', robots: { index: false } }
-  const title = `${s.name} · Martial CRM`
+  if (!s) return { title: 'Página no disponible · Código Marcial', robots: { index: false } }
+  const title = `${s.name} · Código Marcial`
   const description = s.tagline || s.about || s.description || [s.name, s.city].filter(Boolean).join(', ')
   const image = s.photos[0] ? landingPhotoUrl(s.photos[0].path) : s.logo_url || undefined
   return {

@@ -61,7 +61,7 @@ describe('Operadores (platform owner only)', () => {
   })
 
   it('shows the server error (e.g. the email already has an account)', async () => {
-    api.inviteOperator.mockRejectedValue(new Error('Ese correo ya tiene una cuenta en Martial CRM.'))
+    api.inviteOperator.mockRejectedValue(new Error('Ese correo ya tiene una cuenta en Código Marcial.'))
     mount()
     fireEvent.click(await screen.findByRole('button', { name: /Invitar administrador/ }))
     fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'ya@existe.cl' } })

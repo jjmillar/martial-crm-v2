@@ -1,5 +1,5 @@
 // The assistant's mark (odd/tasks/asistente-globo.md S3): an original sparkle (a large four-point star and a small one)
-// with a black belt tied across the lower part of the bubble, the martial touch. Drawn for Martial CRM on a 56 grid so
+// with a black belt tied across the lower part of the bubble, the martial touch. Drawn for Código Marcial on a 56 grid so
 // it fills the round button; the button's own background shows through (hover tint keeps working). Not Anthropic's logo.
 export function AssistantMark() {
   return (

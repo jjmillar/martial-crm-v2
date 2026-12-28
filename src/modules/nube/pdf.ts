@@ -102,7 +102,7 @@ export function buildPdf(pages: PdfOp[][], title = 'Documento'): Uint8Array {
   put(2, ascii(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`))
   put(3, ascii('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'))
   put(4, ascii('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'))
-  put(5, ascii('<< /Title '), pdfString(title), ascii(' /Producer (Martial CRM) >>'))
+  put(5, ascii('<< /Title '), pdfString(title), ascii(' /Producer (Código Marcial) >>'))
   images.forEach((img, i) => put(firstImage + i,
     ascii(`<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.data.length} >>\nstream\n`),
     img.data, ascii('\nendstream')))

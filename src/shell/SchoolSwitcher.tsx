@@ -2,7 +2,7 @@ import { useSchool } from '../lib/school'
 import { Icon } from '../ui/Icon'
 
 /**
- * The active school, under the Martial CRM wordmark. With one school it is just its name; with several it is a
+ * The active school, under the Código Marcial wordmark. With one school it is just its name; with several it is a
  * dropdown that switches the school the whole CRM shows (remembered on this device).
  */
 export function SchoolSwitcher() {

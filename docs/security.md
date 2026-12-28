@@ -1,4 +1,4 @@
-# Seguridad de Martial CRM
+# Seguridad de Código Marcial
 
 Referencias: **OWASP Top 10 2025**, **OWASP ASVS 5.0** (nivel 2 como objetivo), OWASP Secure Headers,
 y las guías de seguridad de Supabase y Next.js. Revisión completa: 2026-11-17.
@@ -129,7 +129,7 @@ aunque la funcionalidad esté lista.
 - Since `20261126000003` the app check-in opens 1 hour before the class too (`class_open()`, used by the `attendance_window` trigger; executable by `authenticated` only). Self check-ins still wait for the team's approval. `xp_level()` / `xp_to_reach()` are pure math (no data access), granted to `authenticated`; `student_progress`, `student_public_profile` and `student_milestones` keep their previous grants.
 
 ## Paying the subscription (2026-11-26, `20261126000001`)
-- The CEO pays Martial CRM like students pay their school: bank transfer to the platform's account, "Ya transferí", and the operator confirms it. Each period is a charge in `platform_invoices`. The customer can read only their own (RLS); nobody writes there directly. Every change goes through security-definer functions that check the caller:
+- The CEO pays Código Marcial like students pay their school: bank transfer to the platform's account, "Ya transferí", and the operator confirms it. Each period is a charge in `platform_invoices`. The customer can read only their own (RLS); nobody writes there directly. Every change goes through security-definer functions that check the caller:
   - **Customer:** `my_subscription`, `subscription_checkout`, `subscription_apply_code`, `subscription_report_transfer`. The caller must be an owner (`billing_owner_ok`: `owners` row plus `mfa_ok`). A suspended customer still passes, so they can pay to get back in.
   - **Operator:** `platform_invoices_list`, `platform_decide_invoice`, `platform_discount_uses`. They require `is_platform_operator()`, that is aal2.
 - The plan, price and period come from `platform_plans`, never from the client. The amount is computed in the database. Only active paid plans can be bought.

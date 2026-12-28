@@ -110,7 +110,7 @@ export function ProfesoresList() {
                     {t.belt}{t.belt_degree ? ` · ${t.belt_degree}°` : ''}
                   </span>
                 )}
-                {t.user_id && <span className="tag" title="Tiene cuenta en Martial CRM">Con cuenta</span>}
+                {t.user_id && <span className="tag" title="Tiene cuenta en Código Marcial">Con cuenta</span>}
                 {!t.active && <span className="tag">Inactivo</span>}
               </Link>
             </li>

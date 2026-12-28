@@ -103,8 +103,8 @@ function InvoiceRow({ i, onDone }: { i: OpInvoice; onDone: () => Promise<unknown
 
 const FIELDS: [keyof TransferSettings, string, string][] = [
   ['transfer_bank', 'Banco', 'Banco Estado'], ['transfer_account_type', 'Tipo de cuenta', 'Cuenta corriente'],
-  ['transfer_account_number', 'N° de cuenta', '12345678'], ['transfer_holder', 'Titular', 'Martial CRM SpA'],
-  ['transfer_rut', 'RUT', '76.123.456-7'], ['transfer_email', 'Correo para el comprobante', 'pagos@martialcrm.cl'],
+  ['transfer_account_number', 'N° de cuenta', '12345678'], ['transfer_holder', 'Titular', 'Código Marcial SpA'],
+  ['transfer_rut', 'RUT', '76.123.456-7'], ['transfer_email', 'Correo para el comprobante', 'pagos@codigomarcial.cl'],
 ]
 
 export function PlatformTransfer() {

@@ -1,5 +1,5 @@
 ---
-name: Martial CRM
+name: Código Marcial
 description: CRM para academias de artes marciales. Grafito en capas, un panel de trabajo, pocas líneas, una sola grotesca, movimiento corto.
 colors:
   shell-dark: "#111113"
@@ -100,7 +100,7 @@ components:
 
 ## Overview
 
-Martial CRM is a work tool (Impeccable mode **Operate**) for academy owners, their staff and their students, plus one
+Código Marcial is a work tool (Impeccable mode **Operate**) for academy owners, their staff and their students, plus one
 **Persuade** surface: the main-site landing. The world is graphite in layers: a deep shell ground, one rounded work
 panel, cards on it; one grotesque (Inter Tight), soft radii, few lines and a single warm accent (`#e0492c`) spent on
 the current state, the focus of a page and the class colours. Simplicity first: one container per thing (no card in a

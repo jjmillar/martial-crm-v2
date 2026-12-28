@@ -249,18 +249,18 @@ port = 465
 user = "resend"
 pass = "env(RESEND_API_KEY)"
 admin_email = "env(EMAIL_FROM_ADDRESS)"
-sender_name = "Martial CRM"
+sender_name = "Código Marcial"
 
 [auth.email.template.invite]
-subject = "Te invitaron a Martial CRM"
+subject = "Te invitaron a Código Marcial"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.recovery]
-subject = "Restablece tu contraseña · Martial CRM"
+subject = "Restablece tu contraseña · Código Marcial"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.magic_link]
-subject = "Tu enlace para ingresar · Martial CRM"
+subject = "Tu enlace para ingresar · Código Marcial"
 content_path = "./supabase/templates/magic_link.html"
 
 # Uncomment to customize notification email template

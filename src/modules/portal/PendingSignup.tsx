@@ -21,7 +21,7 @@ export function PendingSignup() {
     },
     enabled: Boolean(user),
   })
-  // A school whose Martial CRM subscription is suspended or cancelled is closed for everyone: say so plainly.
+  // A school whose Código Marcial subscription is suspended or cancelled is closed for everyone: say so plainly.
   const blocked = useQuery({
     queryKey: ['my-blocked-schools', user?.id],
     queryFn: async () => {
@@ -44,7 +44,7 @@ export function PendingSignup() {
           <h1>Hola{first ? `, ${first}` : ''}.</h1>
           <p className="tile__status">{cancelled ? 'Suscripción cancelada' : 'Suscripción suspendida'}</p>
           <p className="tile__lead">
-            El acceso a {names} está pausado porque la suscripción a Martial CRM {cancelled ? 'fue cancelada' : 'está suspendida'}. Tus datos siguen guardados: cuando se reactive, todo vuelve a estar como lo dejaste.
+            El acceso a {names} está pausado porque la suscripción a Código Marcial {cancelled ? 'fue cancelada' : 'está suspendida'}. Tus datos siguen guardados: cuando se reactive, todo vuelve a estar como lo dejaste.
           </p>
           <p className="hint">{mySub.isSuccess ? 'Paga tu suscripción aquí abajo: cuando confirmemos la transferencia, todo vuelve a funcionar.' : 'Si eres el dueño de la escuela, escríbenos para reactivarla. Si eres alumno o parte del equipo, avisa a tu escuela.'}</p>
           <div className="form-actions">

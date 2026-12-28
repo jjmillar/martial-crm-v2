@@ -46,16 +46,16 @@ const templates: Record<string, Template> = {
     authorize: async (ctx) => ((await isCeo(ctx)) || (await isSchoolAdmin(ctx)) ? null : 'Solo administradores pueden enviar correos de prueba'),
     build: async (ctx) => {
       const { html, text } = layout({
-        eyebrow: ctx.schoolName ?? 'Martial CRM',
+        eyebrow: ctx.schoolName ?? 'Código Marcial',
         title: 'Correo de prueba',
         paragraphs: [
-          'Si estás leyendo esto, los correos de Martial CRM funcionan.',
+          'Si estás leyendo esto, los correos de Código Marcial funcionan.',
           'Por este mismo canal saldrán los avisos de pagos, recordatorios e informativos de tu academia.',
         ],
-        cta: { label: 'Abrir Martial CRM', url: `${ctx.siteUrl}/app` },
+        cta: { label: 'Abrir Código Marcial', url: `${ctx.siteUrl}/app` },
         footnote: 'Lo enviaste tú desde Ajustes → Correos.',
       })
-      return [{ to: ctx.user.email, subject: 'Prueba de correo · Martial CRM', html, text }]
+      return [{ to: ctx.user.email, subject: 'Prueba de correo · Código Marcial', html, text }]
     },
   },
   // Receipt for a confirmed payment, sent to the student's email.
@@ -85,7 +85,7 @@ const templates: Record<string, Template> = {
         ],
         footnote: 'Este correo es un comprobante interno de la academia, no una boleta electrónica.',
       })
-      return [{ to: student.email, subject: `Comprobante de pago · ${ctx.schoolName ?? 'Martial CRM'}`, html, text }]
+      return [{ to: student.email, subject: `Comprobante de pago · ${ctx.schoolName ?? 'Código Marcial'}`, html, text }]
     },
   },
 }

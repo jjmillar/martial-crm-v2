@@ -28,7 +28,7 @@ export function NotAvailable() {
     <div className="school-page school-page--empty">
       <h1>Página no disponible</h1>
       <p className="hint">Esta escuela no existe o su página está desactivada.</p>
-      <Link className="btn" to="/">Ir a Martial CRM</Link>
+      <Link className="btn" to="/">Ir a Código Marcial</Link>
     </div>
   )
 }
@@ -103,7 +103,7 @@ function Page({ s }: { s: Landing }) {
       <footer className="sp-footer">
         <span>© {new Date().getFullYear()} {s.name}</span>
         <Link to="/privacidad">Privacidad</Link>
-        <Link to="/">Hecho con Martial CRM</Link>
+        <Link to="/">Hecho con Código Marcial</Link>
       </footer>
     </div>
   )
