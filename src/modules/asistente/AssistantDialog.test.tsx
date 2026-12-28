@@ -68,6 +68,23 @@ describe('Asistente', () => {
     expect(forget).toHaveBeenCalledWith('t9')
   })
 
+  it('the robot speaks: its head heads the pop-up, the greeting, each answer and the wait', async () => {
+    let done: (v: unknown) => void = () => {}
+    ask.mockReturnValue(new Promise((r) => { done = r }))
+    const { container } = open()
+    const heads = () => container.querySelectorAll('.asst-avatar .asst-mark')
+    expect(container.querySelector('.asst__head .asst-avatar')).toBeTruthy()
+    expect(container.querySelector('.asst__empty .asst-avatar')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '¿Cómo va el mes?' }))
+    expect(await screen.findByRole('status')).toBeTruthy()
+    expect(container.querySelector('.asst__busy .asst-avatar')).toBeTruthy()
+    done({ thread_id: 't3', reply: { text: 'Va bien.', tables: [], links: [] } })
+    await screen.findByText('Va bien.')
+    expect(container.querySelector('.asst__turn .asst-avatar')).toBeTruthy()
+    expect(container.querySelector('.asst__turn .asst__a')?.textContent).toMatch('Va bien.')
+    for (const h of heads()) expect(h.getAttribute('aria-hidden')).toBe('true')
+  })
+
   it('a first question from Inicio is sent when it opens', async () => {
     ask.mockResolvedValue({ thread_id: 't2', reply: { text: 'Hecho.', tables: [], links: [] } })
     open({ initialQuestion: 'resumen del mes' })
