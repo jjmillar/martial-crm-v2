@@ -1,5 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { useSchool } from '../../lib/school'
+import { AssistantBubble } from './AssistantBubble'
 import { AssistantDialog } from './AssistantDialog'
 import { AssistantContext } from './context'
 
@@ -13,6 +14,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   return (
     <AssistantContext.Provider value={{ available, openAssistant }}>
       {children}
+      {available && <AssistantBubble onOpen={() => openAssistant()} />}
       {available && <AssistantDialog open={open} onClose={() => setOpen(false)} initialQuestion={question} onInitialSent={() => setQuestion(null)} />}
     </AssistantContext.Provider>
   )

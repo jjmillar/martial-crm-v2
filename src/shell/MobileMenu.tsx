@@ -7,6 +7,7 @@ import { closeDialog } from '../ui/motion'
 import { SchoolSwitcher } from './SchoolSwitcher'
 import { useSchool } from '../lib/school'
 import { useAssistant } from '../modules/asistente/context'
+import { AssistantMark } from '../modules/asistente/Mark'
 
 // Mobile navigation (S4): a draggable floating hamburger button that opens a sheet with every module,
 // plus account and logout. Released, it snaps to the nearest side edge; the position is remembered per device.
@@ -18,6 +19,7 @@ const SIZE = 56
 const EDGE = 12
 const DRAG_THRESHOLD = 6
 const STORE_KEY = 'mcrm.menuFab'
+const STACK_GAP = 12 // the assistant bubble sits this far above the menu button
 
 function loadSpot(): Spot {
   try {
@@ -44,15 +46,15 @@ function viewHeight() {
   return probe.offsetHeight || window.innerHeight
 }
 
-// Usable vertical band: below the top bar area, above the bottom safe area.
-function band() {
-  const top = 72
+// Usable vertical band: below the top bar area (plus room for the assistant bubble on top), above the bottom safe area.
+function band(extraTop = 0) {
+  const top = 72 + extraTop
   const bottom = viewHeight() - SIZE - EDGE - 8
   return { top, bottom: Math.max(top, bottom) }
 }
 
-function spotToXY(s: Spot) {
-  const { top, bottom } = band()
+function spotToXY(s: Spot, extraTop = 0) {
+  const { top, bottom } = band(extraTop)
   return { x: s.side === 'left' ? EDGE : window.innerWidth - SIZE - EDGE, y: top + s.y * (bottom - top) }
 }
 
@@ -60,6 +62,7 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
   const sheet = useRef<HTMLDialogElement>(null)
   const { schools } = useSchool()
   const assistant = useAssistant()
+  const stack = assistant.available ? SIZE + STACK_GAP : 0
   const { pathname } = useLocation()
   const [spot, setSpot] = useState<Spot>(loadSpot)
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
@@ -98,7 +101,7 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
 
   function onPointerDown(e: ReactPointerEvent<HTMLButtonElement>) {
     if (e.button !== 0) return
-    const { x, y } = spotToXY(spot)
+    const { x, y } = spotToXY(spot, stack)
     start.current = { px: e.clientX, py: e.clientY, x, y, moved: false }
     dragPos.current = null
     swallowClick.current = false
@@ -113,7 +116,7 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
     if (!s.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return
     s.moved = true
     const maxX = window.innerWidth - SIZE - EDGE
-    const { top, bottom } = band()
+    const { top, bottom } = band(stack)
     dragPos.current = { x: Math.min(maxX, Math.max(EDGE, s.x + dx)), y: Math.min(bottom, Math.max(top, s.y + dy)) }
     setDrag(dragPos.current)
   }
@@ -126,7 +129,7 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
     dragPos.current = null
     if (!s || !s.moved || !p) { setDrag(null); return } // a tap: the click handler opens the menu
     swallowClick.current = true
-    const { top, bottom } = band()
+    const { top, bottom } = band(stack)
     const next: Spot = {
       side: p.x + SIZE / 2 < window.innerWidth / 2 ? 'left' : 'right',
       y: bottom > top ? (p.y - top) / (bottom - top) : 1,
@@ -142,11 +145,24 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
     setDrag(null)
   }
 
-  const pos = drag ?? spotToXY(spot)
+  const pos = drag ?? spotToXY(spot, stack)
   const anyActive = nav.some((m) => [m.path, ...(m.also ?? [])].some((p) => pathname.startsWith(`/app/${p}`)))
 
   return (
     <>
+      {assistant.available && (
+        // The assistant rides on top of the menu button and follows it while it is dragged (asistente-globo S2).
+        <button
+          type="button"
+          className={`asst-fab asst-fab--stack${ready ? ' is-ready' : ''}${drag ? ' is-dragging' : ''}`}
+          style={{ transform: `translate3d(${pos.x}px, ${pos.y - stack}px, 0)` }}
+          aria-haspopup="dialog"
+          aria-label="Abrir asistente"
+          onClick={() => assistant.openAssistant()}
+        >
+          <AssistantMark />
+        </button>
+      )}
       <button
         type="button"
         className={`menu-fab${ready ? ' is-ready' : ''}${drag ? ' is-dragging' : ''}${anyActive ? ' active' : ''}`}
@@ -190,12 +206,6 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
                 {m.id === 'tareas' && pending > 0 && <span className="nav-badge sheet__badge">{pending}</span>}
               </NavLink>
             ))}
-            {assistant.available && (
-              <button type="button" className="sheet__link" aria-haspopup="dialog" onClick={() => { closeDialog(sheet.current); assistant.openAssistant() }}>
-                <Icon name="chat" size={22} />
-                <span>Asistente</span>
-              </button>
-            )}
           </nav>
 
           <div className="sheet__account">
