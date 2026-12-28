@@ -68,7 +68,9 @@ export function AssistantBubble({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       className={`asst-fab asst-fab--free${ready ? ' is-ready' : ''}${drag ? ' is-dragging' : ''}`}
-      style={{ transform: `translate3d(${pos.x}px, ${pos.y}px, 0)` }}
+      // `translate`, not `transform`: the press/drag `scale` would otherwise scale the position too and the bubble
+      // jumped tens of pixels on every click (asistente-globo log).
+      style={{ translate: `${pos.x}px ${pos.y}px` }}
       aria-haspopup="dialog"
       aria-label="Abrir asistente"
       title="Asistente (puedes arrastrarlo)"
