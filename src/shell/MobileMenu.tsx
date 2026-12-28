@@ -155,7 +155,7 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
         <button
           type="button"
           className={`asst-fab asst-fab--stack${ready ? ' is-ready' : ''}${drag ? ' is-dragging' : ''}`}
-          style={{ transform: `translate3d(${pos.x}px, ${pos.y - stack}px, 0)` }}
+          style={{ translate: `${pos.x}px ${pos.y - stack}px` }}
           aria-haspopup="dialog"
           aria-label="Abrir asistente"
           onClick={() => assistant.openAssistant()}
@@ -166,7 +166,8 @@ export function MobileMenu({ nav, who, roleText, onSignOut, pending = 0 }: Props
       <button
         type="button"
         className={`menu-fab${ready ? ' is-ready' : ''}${drag ? ' is-dragging' : ''}${anyActive ? ' active' : ''}`}
-        style={{ transform: `translate3d(${pos.x}px, ${pos.y}px, 0)` }}
+        // `translate`, not `transform`, so the press/drag `scale` never moves the button.
+        style={{ translate: `${pos.x}px ${pos.y}px` }}
         aria-haspopup="dialog"
         aria-label="Abrir menú"
         onPointerDown={onPointerDown}

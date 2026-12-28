@@ -341,7 +341,11 @@
   }
 
   .menu-fab.is-ready {
-    transition: transform var(--dur) var(--ease-out), scale var(--dur-fast) var(--ease);
+    transition: translate var(--dur) var(--ease-out), scale var(--dur-fast) var(--ease);
+  }
+  /* While dragging it follows the finger with no easing */
+  .menu-fab.is-ready.is-dragging {
+    transition: scale var(--dur-fast) var(--ease);
   }
 
   .menu-fab.is-ready.is-dragging {
