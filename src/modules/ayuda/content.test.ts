@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FAQS, TUTORIALS, helpFor, richParts } from './content'
 import { modules } from '../registry'
@@ -74,5 +76,27 @@ describe('help content', () => {
       expect(helpFor(role).faqs.some((f) => /torneo/i.test(f.q))).toBe(true)
     }
     expect(helpFor('alumno').tutorials.map((t) => t.id)).not.toContain('torneos')
+  })
+
+  it('audit 2026-12-29: every shipped feature has a tutorial for whoever uses it', () => {
+    const ids = (r: Parameters<typeof helpFor>[0]) => helpFor(r).tutorials.map((t) => t.id)
+    expect(ids('ceo')).toEqual(expect.arrayContaining(['consentimientos', 'nube', 'egresos', 'logros', 'calendario', 'asistente']))
+    expect(ids('admin')).toEqual(expect.arrayContaining(['consentimientos', 'nube', 'egresos']))
+    expect(ids('user')).toEqual(expect.arrayContaining(['logros', 'calendario', 'asistente', 'temporizador', 'torneos']))
+    expect(ids('user')).not.toEqual(expect.arrayContaining(['nube']))
+    expect(ids('user')).not.toContain('egresos')
+    expect(ids('alumno')).toContain('alumno-asistente')
+    const nivel = TUTORIALS.find((t) => t.id === 'alumno-nivel')!
+    expect(nivel.steps.join(' ')).toContain('**Inicio → Logros**')
+  })
+
+  it('names only buttons and menus that exist in the app (every **bold** text is in the code)', () => {
+    const src = readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.(ts|tsx)$/.test(f) && !/(\.test\.|ayuda[\\/]content|database\.generated)/.test(f))
+      .map((f) => readFileSync(join('src', f), 'utf8'))
+      .join('\n')
+    const names = new Set(TUTORIALS.flatMap((t) => t.steps.flatMap((s) => [...s.matchAll(/\*\*([^*]+)\*\*/g)].flatMap((m) => m[1].split(' → ')))))
+    const missing = [...names].filter((n) => !src.includes(n) && !src.toLowerCase().includes(n.toLowerCase()))
+    expect(missing).toEqual([])
   })
 })
