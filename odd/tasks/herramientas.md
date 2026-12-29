@@ -1,0 +1,41 @@
+Objective: a new "Herramientas" menu for the school's team, where tools for teachers keep being added. It starts with two: a round timer with named saved routines and full screen, and a tournament maker (brackets, leagues, groups) with customizable categories, students and guests, drawn at random.
+Branch: `herramientas` (one commit per task, PR + Netlify deploy preview; DB push and merge only with the user's OK) · Test runner: `npm run test:db` + `npm run test` + `npm run lint` + `npm run typecheck` + `npm run build`.
+
+## Specs
+
+- **S1 Menu.** "quiero agregar un menu de herramientas, donde vamos a ir colocando diferentes herramientas para que los profesores y demas puedan utilizar". New nav entry "Herramientas" (`/app/herramientas`) for the school's team (owner, admins, teachers); students don't see it. Same layout as Ajustes: "todas en acordeon comprimidas y ahi se van abriendo" — one closed accordion per tool, opened from the hash too (`#temporizador`, `#torneos`). Adding a tool later = one more accordion.
+- **S2 Timer.** "un temporizador, algo para crear rondas de ejercicio y todo eso, que tenga la posibilidad de guardar rutinas con nombre y que tenga la posibilidad de pantalla completa".
+  - A routine: preparation (0–60 s), number of rounds (1–50), the blocks of each round (1–12 blocks, each with a name, 5 s–60 min and a kind: trabajo / descanso) and the rest between rounds (0–10 min). Presets to start from: Boxeo (3 × 3:00 / 1:00), Tabata (8 × 0:20 / 0:10), Rolas BJJ (5 × 5:00 / 1:00), Circuito (4 rounds of 3 exercises).
+  - Running: big countdown, the block's name, round N of M, what comes next, total time left. Colors by phase (preparación / trabajo / descanso). Play/pause, previous/next block, restart. Beeps at each change and at 3-2-1 (Sound toggle). Time comes from the clock, not from counting ticks, so it doesn't drift in a background tab. The screen stays on while it runs (Wake Lock, when the browser has it).
+  - Full screen: the timer alone filling the screen (Fullscreen API; on browsers without it, a fixed overlay that covers the page), readable from across the room, with the same controls; Esc or the button exits.
+  - Saved routines: name (2–60 characters) + the routine; shared by the school's team (any teammate can use them); edited or deleted by whoever created it or by an owner/admin. List with the standard "Mostrar más".
+- **S3 Tournaments.** "un creador de torneos, Diferentes tipos de torneos, con brackets, ligas y esas cosas, con la posibilidad de crear categorias e ir agregando alumnos o invitados que se puedan crear ahi mismo. Las categorias mas comunes son de edad, cinturon y peso. Que todo sea customizable y que la creacion suponga azar."
+  - A tournament: name, date, optional martial art (for the belts), default format. Formats: **Eliminación directa** (bracket with byes, optional 3rd-place match), **Liga** (round robin, everyone against everyone, points win/draw/loss editable, default 3/1/0), **Grupos + eliminación** (random groups of 3–6 play a league, the best 1–2 of each go to a bracket). Each category can override the format.
+  - Categories, fully editable: name + optional rules (age from–to, belts, weight from–to kg, gender). Quick sets for the common ones: by age (Infantil, Juvenil, Adulto, Master), by belt (the art's belts) and by weight (light/medium/heavy ranges, editable afterwards).
+  - Participants: the school's students (search by name; age from the birth date on the tournament day, belt of the chosen art, weight, gender copied as a snapshot) and guests created right there (name, age, belt, weight, gender, club). "Repartir" places everyone in the first category whose rules they match; each participant can be moved by hand; those without a category are listed.
+  - Draw: "Sortear" builds each category's bracket/league/groups at random (crypto random, Fisher–Yates); it can be redrawn until a result is entered. Results: choose the winner of each match (league: or draw), the winner advances; changing a result clears what depended on it. League table (points, wins, draws, losses) and podium (1st, 2nd, 3rd) per category. Bracket view with full screen too.
+  - Saved per school for the team; edited by the team, deleted by its creator or an owner/admin. List of tournaments with the standard "Mostrar más".
+- **S4 Security.** Two tables, `timer_routines` and `tournaments`: RLS read/insert for the school's team (`is_school_member`, MFA + blocked school included), update/delete by the creator or owner/admin; school can't change; size limits (routine ≤ 16 KB, tournament ≤ 1 MB, names 2–60/2–80 chars); nothing for `anon`; students and other schools read nothing. Student data copied into a tournament stays inside the school's team (same audience as the student's record). Randomness from `crypto.getRandomValues`.
+- **S5 House rules.** impeccable craft-floor + screenshots (390/1440, light/dark); pop-ups in place; toggles not checkboxes; no tabs (the timer's editor and the tournament's sections are one page each); no eyebrows; long lists 10 + "Mostrar más".
+
+## Tasks
+
+- [x] **T1 DB.** Migration `20261229000001_tools.sql`: tables `timer_routines`, `tournaments`, RLS, triggers (school fixed, updated_at), size checks. Test first: `scripts/db/tools.check.mjs`.
+  - Files: supabase/migrations/20261229000001_tools.sql, scripts/db/tools.check.mjs
+  - Risk: medium (new tables, RLS) → security.check + advisors after push.
+- [ ] **T2 Timer engine.** `src/modules/herramientas/timer/engine.ts`: routine validation, expand a routine into a timeline of steps, position at elapsed ms, presets, formatting. Unit tests first.
+  - Files: src/modules/herramientas/timer/engine.ts (+test)
+- [ ] **T3 Tournament engine.** `src/modules/herramientas/torneos/engine.ts`: random shuffle, assign categories, common category sets, draw (single elimination with byes and 3rd place, round robin, groups + knockout), record results with propagation and clearing, standings, podium. Unit tests first.
+  - Files: src/modules/herramientas/torneos/engine.ts (+test)
+- [ ] **T4 Menu + timer UI.** Manifest + route + page with accordions; `Temporizador.tsx` (editor, runner, full screen, sound, wake lock, saved routines + api). Component tests first.
+  - UI: impeccable (craft-floor)
+  - Files: src/modules/herramientas/*, app/app/herramientas/page.tsx, src/modules/registry.ts, src/ui/Icon.tsx, app/layout.tsx
+- [ ] **T5 Tournament UI.** `Torneos.tsx`: list, editor (data, categories, participants + guests, repartir), draw, bracket/league/groups views with results, podium, full screen. Component tests first.
+  - UI: impeccable (craft-floor)
+  - Files: src/modules/herramientas/torneos/*
+- [ ] **T6 Docs + QA.** Ayuda (team tutorials "Temporizador" and "Torneos", FAQs), docs/security.md, assistant knowledge. Mocked Playwright QA at 390/1440, light/dark, including full screen.
+
+## Log
+- 2026-12-29 literal request: "quiero agregar un menu de herramientas, donde vamos a ir colocando diferentes herramientas para que los profesores y demas puedan utilizar. Por ahora iran 2. primero, un temporizador, algo para crear rondas de ejercicio y todo eso, que tenga la posibilidad de guardar rutinas con nombre y que tenga la posibilidad de "pantalla completa", ya que las herramientas funcionan igual que el menu de ajustes, todas en acordeon comprimidas y ahi se van abriendo. Y segundo, un creador de torneos, Diferentes tipos de torneos, con brackets, ligas y esas cosas, con la posibilidad de crear categorias e ir agregando alumnos o "invitados" que se puedan crear ahi mismo. Las categorias mas comunes son de edad, cinturon y peso. Que todo sea customizable y que la creacion suponga azar."
+- Decisions taken without asking (to report): the menu is for the team only (students don't see it); routines and tournaments are saved in the database per school and shared by the team (not per device); guests live only inside their tournament (they don't become students); three formats (direct elimination, league, groups + elimination) — double elimination left for later; student data is copied into the tournament as a snapshot on the day it's added.
+- T1: tools.check.mjs written first, RED observed (relation timer_routines missing). Migration written; one test fix (the forged-creator insert is a 3rd row), then 40/40 PASS; security.check 36/36.
