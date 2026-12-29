@@ -25,7 +25,7 @@ Branch: `herramientas` (one commit per task, PR + Netlify deploy preview; DB pus
   - Risk: medium (new tables, RLS) → security.check + advisors after push.
 - [x] **T2 Timer engine.** `src/modules/herramientas/timer/engine.ts`: routine validation, expand a routine into a timeline of steps, position at elapsed ms, presets, formatting. Unit tests first.
   - Files: src/modules/herramientas/timer/engine.ts (+test)
-- [ ] **T3 Tournament engine.** `src/modules/herramientas/torneos/engine.ts`: random shuffle, assign categories, common category sets, draw (single elimination with byes and 3rd place, round robin, groups + knockout), record results with propagation and clearing, standings, podium. Unit tests first.
+- [x] **T3 Tournament engine.** `src/modules/herramientas/torneos/engine.ts`: random shuffle, assign categories, common category sets, draw (single elimination with byes and 3rd place, round robin, groups + knockout), record results with propagation and clearing, standings, podium. Unit tests first.
   - Files: src/modules/herramientas/torneos/engine.ts (+test)
 - [ ] **T4 Menu + timer UI.** Manifest + route + page with accordions; `Temporizador.tsx` (editor, runner, full screen, sound, wake lock, saved routines + api). Component tests first.
   - UI: impeccable (craft-floor)
@@ -40,3 +40,4 @@ Branch: `herramientas` (one commit per task, PR + Netlify deploy preview; DB pus
 - Decisions taken without asking (to report): the menu is for the team only (students don't see it); routines and tournaments are saved in the database per school and shared by the team (not per device); guests live only inside their tournament (they don't become students); three formats (direct elimination, league, groups + elimination) — double elimination left for later; student data is copied into the tournament as a snapshot on the day it's added.
 - T1: tools.check.mjs written first, RED observed (relation timer_routines missing). Migration written; one test fix (the forged-creator insert is a 3rd row), then 40/40 PASS; security.check 36/36.
 - T2: engine.test.ts first, RED observed (module missing), then 9/9 GREEN.
+- T3: engine.test.ts first, RED observed (module missing), then 25/25 GREEN. API additions: setResult takes the Options (to rank groups before filling the knockout); Draw.advance for groups (forced to 2 with one group); FORMATS, DEFAULT_OPTIONS, isBye exported; ties fall back to draw order.
