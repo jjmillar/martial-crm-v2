@@ -11,7 +11,9 @@ Branch: `tutoriales-auditoria` (one commit per task, PR + Netlify deploy preview
 
 ## Tasks
 
-- [ ] T1 Tests first (RED): bold names exist in code; new tutorial ids per role; Inicio → Logros.
-- [ ] T2 Content (GREEN): new tutorials, fixes, FAQ touch-ups; assistant knowledge regenerated.
+- [x] T1 Tests first (RED): bold names exist in code; new tutorial ids per role; Inicio → Logros.
+- [x] T2 Content (GREEN): new tutorials, fixes, FAQ touch-ups; assistant knowledge regenerated.
 
 ## Log
+- T1: coverage test RED (missing consentimientos, nube, egresos, logros, calendario, asistente, alumno-asistente; "Logros" for students without Inicio). Name guard written at the same time: it already passed (all 102 bold names exist in the code), so it stays as a guard.
+- T2: 7 new tutorials (6 team + 1 student), Inicio → Logros fix, Alumnos portal line (logros + tienda), Usuario role mentions Herramientas (tutorial + FAQ). Each new step checked against the code (labels, defaults seeded by seed_consent_documents, Nube edit dialog, Tareas page order, automatic commissions). Assistant knowledge regenerated (equipo 15127 chars, alumno 8618). vitest 293/293, tsc clean, eslint clean. Pending with the user's OK: merge, redeploy of the `assistant` function.
