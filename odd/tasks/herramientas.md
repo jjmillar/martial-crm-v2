@@ -27,7 +27,7 @@ Branch: `herramientas` (one commit per task, PR + Netlify deploy preview; DB pus
   - Files: src/modules/herramientas/timer/engine.ts (+test)
 - [x] **T3 Tournament engine.** `src/modules/herramientas/torneos/engine.ts`: random shuffle, assign categories, common category sets, draw (single elimination with byes and 3rd place, round robin, groups + knockout), record results with propagation and clearing, standings, podium. Unit tests first.
   - Files: src/modules/herramientas/torneos/engine.ts (+test)
-- [ ] **T4 Menu + timer UI.** Manifest + route + page with accordions; `Temporizador.tsx` (editor, runner, full screen, sound, wake lock, saved routines + api). Component tests first.
+- [x] **T4 Menu + timer UI.** Manifest + route + page with accordions; `Temporizador.tsx` (editor, runner, full screen, sound, wake lock, saved routines + api). Component tests first.
   - UI: impeccable (craft-floor)
   - Files: src/modules/herramientas/*, app/app/herramientas/page.tsx, src/modules/registry.ts, src/ui/Icon.tsx, app/layout.tsx
 - [ ] **T5 Tournament UI.** `Torneos.tsx`: list, editor (data, categories, participants + guests, repartir), draw, bracket/league/groups views with results, podium, full screen. Component tests first.
@@ -41,3 +41,4 @@ Branch: `herramientas` (one commit per task, PR + Netlify deploy preview; DB pus
 - T1: tools.check.mjs written first, RED observed (relation timer_routines missing). Migration written; one test fix (the forged-creator insert is a 3rd row), then 40/40 PASS; security.check 36/36.
 - T2: engine.test.ts first, RED observed (module missing), then 9/9 GREEN.
 - T3: engine.test.ts first, RED observed (module missing), then 25/25 GREEN. API additions: setResult takes the Options (to rank groups before filling the knockout); Draw.advance for groups (forced to 2 with one group); FORMATS, DEFAULT_OPTIONS, isBye exported; ties fall back to draw order.
+- T4: Temporizador.test.tsx first, RED observed (component missing), then 7/7 GREEN (fixes: the kind line repeated the step name, e.g. "Preparación / Preparación", now hidden when equal; storage cleared between tests). Mocked Playwright QA (scratchpad tools.mjs) 1440/390, dark/light: preset/saved routine, running, rest phase, full screen; fixes: delete button 4px past the edge on phones (44px column), controls wrapped in two rows on phones (main button full width on top).

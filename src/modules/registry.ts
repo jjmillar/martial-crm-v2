@@ -16,8 +16,9 @@ import { cuenta } from './cuenta'
 import { pendientes, tareas } from './tareas'
 import { pagar } from './pagar'
 import { tienda } from './tienda'
+import { herramientas } from './herramientas'
 
 // One line per module. Order here is the order in the navigation.
-export const modules: ModuleManifest[] = [inicio, miembros, escuelas, contabilidad, tienda, asistencia, pagos, matriculas, calendario, planes, tareas, clases, alumnos, profesores, ajustes, cuenta, pendientes, pagar]
+export const modules: ModuleManifest[] = [inicio, miembros, escuelas, contabilidad, tienda, asistencia, pagos, matriculas, calendario, planes, tareas, clases, herramientas, alumnos, profesores, ajustes, cuenta, pendientes, pagar]
 
 export const modulesFor = (role: AppRole | null) => (role ? modules.filter((m) => !m.hidden && m.roles.includes(role) && (!m.navFor || m.navFor.includes(role))) : [])

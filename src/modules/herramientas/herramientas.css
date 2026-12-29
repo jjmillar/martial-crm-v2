@@ -1,0 +1,156 @@
+/* Herramientas (odd/tasks/herramientas.md). Page = Ajustes' accordions; tools below. */
+
+/* ---- Temporizador ------------------------------------------------------------------------------------------------------ */
+.tmr {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .tmr { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .tmr > .timer { position: sticky; top: 16px; }
+}
+.tmr__side { display: grid; gap: 24px; min-width: 0; }
+.tmr__edit, .tmr__saved { display: grid; gap: 12px; min-width: 0; }
+.tmr__edit .ajustes__sub, .tmr__saved .ajustes__sub { margin: 0; }
+.tmr__form { display: grid; gap: 12px; }
+.tmr__row { display: grid; gap: 12px; }
+@media (min-width: 560px) { .tmr__row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tmr__blocks-h { margin: 4px 0 0; display: flex; gap: 8px; align-items: baseline; }
+.tmr__blocks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tmr__block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 118px 40px;
+  gap: 8px;
+  align-items: center;
+}
+.tmr__dur { font-variant-numeric: tabular-nums; text-align: center; }
+@media (max-width: 559px) {
+  .tmr__block { grid-template-areas: 'name name name' 'dur kind del'; }
+  .tmr__block > :nth-child(1) { grid-area: name; }
+  .tmr__block > :nth-child(2) { grid-area: dur; }
+  .tmr__block > :nth-child(3) { grid-area: kind; }
+  .tmr__block > :nth-child(4) { grid-area: del; }
+  .tmr__block { grid-template-columns: 76px minmax(0, 1fr) 44px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+}
+.tmr__form > .btn { justify-self: start; }
+.tmr__name { display: flex; flex-wrap: wrap; gap: 8px; }
+.tmr__name .input { flex: 1 1 220px; }
+.tmr__list { list-style: none; margin: 0; padding: 0; }
+.tmr__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.tmr__item:first-child { border-top: 0; }
+.tmr__item-text { display: grid; gap: 2px; flex: 1 1 160px; min-width: 0; }
+.tmr__item-text strong { overflow-wrap: anywhere; }
+.tmr__item.is-on .tmr__item-text strong { color: var(--accent-text); }
+.tmr__item-tools { display: flex; align-items: center; gap: 4px; }
+.tmr__confirm { flex-basis: 100%; display: grid; gap: 8px; }
+
+/* The clock: a solid panel whose color says the phase. Fixed shades (not theme tokens) so white text keeps ≥4.5:1 in both
+   themes: work = the brand's red, rest = deep green, preparation = deep amber. */
+.timer {
+  --timer-bg: var(--surface-2);
+  --timer-fg: var(--text);
+  --timer-soft: color-mix(in srgb, var(--timer-fg) 14%, transparent);
+  display: grid;
+  gap: 18px;
+  padding: 22px 18px 18px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--timer-bg);
+  color: var(--timer-fg);
+  transition: background-color 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.timer--trabajo { --timer-bg: #c23a1f; --timer-fg: #fff; border-color: transparent; }
+.timer--descanso { --timer-bg: #1b744e; --timer-fg: #fff; border-color: transparent; }
+.timer--preparacion { --timer-bg: #845f00; --timer-fg: #fff; border-color: transparent; }
+.timer__display { display: grid; justify-items: center; gap: 6px; text-align: center; min-width: 0; }
+.timer__label { font-size: clamp(18px, 2.2vw, 24px); font-weight: 650; overflow-wrap: anywhere; }
+.timer__digits {
+  font-size: clamp(72px, 13vw, 136px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.timer__meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 14px; font-weight: 550; }
+.timer__next { font-size: 14px; opacity: 0.88; }
+.timer__bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--timer-soft);
+  overflow: hidden;
+}
+.timer__bar > span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform-origin: left center;
+  transition: transform 120ms linear;
+}
+.timer__controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.timer__ctl, .timer__main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.timer__ctl { width: 44px; height: 44px; border-radius: 50%; background: var(--timer-soft); }
+.timer__ctl:hover:not(:disabled) { background: color-mix(in srgb, var(--timer-fg) 24%, transparent); }
+.timer__ctl[aria-pressed='true'] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--timer-soft); }
+.timer__main {
+  min-width: 148px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--timer-fg);
+  color: var(--timer-bg);
+  font-weight: 650;
+  font-size: 16px;
+}
+.timer--idle .timer__main { background: var(--btn-bg); color: var(--btn-text); }
+.timer__main:active:not(:disabled), .timer__ctl:active:not(:disabled) { transform: scale(0.96); }
+.timer__ctl:disabled, .timer__main:disabled { opacity: 0.45; cursor: not-allowed; }
+.timer :focus-visible { outline: 2px solid var(--timer-fg); outline-offset: 3px; }
+
+/* Full screen: the native API makes .timer the whole screen; the fallback overlay does the same with position: fixed. */
+.timer.is-max {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  border-radius: 0;
+  border: 0;
+  align-content: center;
+  gap: 4vh;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+}
+.timer.is-max .timer__label { font-size: clamp(28px, 5vw, 64px); }
+.timer.is-max .timer__digits { font-size: min(32vw, 50vh); letter-spacing: -0.04em; }
+.timer.is-max .timer__meta, .timer.is-max .timer__next { font-size: clamp(16px, 2.2vw, 28px); }
+.timer.is-max .timer__bar { max-width: 80vw; height: 10px; border-radius: 5px; justify-self: center; }
+.timer.is-max .timer__ctl { width: 56px; height: 56px; }
+.timer.is-max .timer__main { height: 60px; min-width: 180px; font-size: 18px; }
+.timer.is-max.timer--idle { background: var(--bg); }
+html.has-max, html.has-max body { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .timer, .timer__bar > span, .timer__ctl, .timer__main { transition: none; }
+}
+
+@media (max-width: 559px) {
+  .timer:not(.is-max) .timer__main { order: -1; flex-basis: 100%; }
+}
