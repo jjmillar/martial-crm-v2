@@ -5,6 +5,7 @@ import { useSchool } from '../../lib/school'
 import { Acc } from '../../ui/Accordion'
 import { openFromHash } from '../../ui/openFromHash'
 import { Temporizador } from './timer/Temporizador'
+import { Torneos } from './torneos/Torneos'
 
 // Herramientas (odd/tasks/herramientas.md S1): every tool is a closed accordion, opened by tapping it or from the hash
 // (#temporizador, #torneos). A new tool is one more <Acc>.
@@ -29,6 +30,9 @@ export function HerramientasPage() {
         <>
           <Acc id="temporizador" icon="timer" title="Temporizador" hint="Rounds, descansos y rutinas guardadas, en pantalla completa">
             <Temporizador key={activeSchool.id} schoolId={activeSchool.id} userId={user?.id ?? null} canManage={canManage} />
+          </Acc>
+          <Acc id="torneos" icon="trophy" title="Torneos" hint="Llaves, ligas y grupos con categorías, alumnos e invitados, sorteados al azar">
+            <Torneos key={activeSchool.id} schoolId={activeSchool.id} userId={user?.id ?? null} canManage={canManage} />
           </Acc>
         </>
       )}

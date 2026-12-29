@@ -154,3 +154,166 @@ html.has-max, html.has-max body { overflow: hidden; }
 @media (max-width: 559px) {
   .timer:not(.is-max) .timer__main { order: -1; flex-basis: 100%; }
 }
+
+/* ---- Torneos --------------------------------------------------------------------------------------------------------- */
+.alert.alert--warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.trn { display: grid; gap: 14px; min-width: 0; }
+.trn__new, .trn__all { justify-self: start; }
+.trn__create, .trn__grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+}
+.trn__create .field--wide, .trn__grid .field--wide { grid-column: 1 / -1; }
+.trn__create .form-actions { grid-column: 1 / -1; }
+.trn__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.trn__bar .alert { padding: 4px 10px; }
+.trn__sec { display: grid; gap: 12px; min-width: 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.trn__bar + .trn__sec { border-top: 0; padding-top: 4px; }
+.trn__h { margin: 0; font-size: 17px; font-weight: 650; display: flex; align-items: baseline; gap: 8px; }
+.trn__opts { display: grid; gap: 12px; }
+.trn__points { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 200px)); }
+.trn__add { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.trn__search { flex: 1 1 240px; margin: 0; }
+.trn__found {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: grid;
+}
+.trn__found > .hint { padding: 8px 10px; }
+.trn__found-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.trn__found-btn:hover, .trn__found-btn:focus-visible { background: var(--surface-2); }
+.trn__person .tmr__item-tools { flex: 1 1 260px; max-width: 360px; }
+.trn__cat { min-width: 0; flex: 1; }
+.trn__dlg { display: grid; gap: 12px; }
+.trn__dlg .field { margin: 0; }
+.trn__pair { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trn__label { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.trn__danger { justify-items: start; }
+
+/* One category's draw */
+.tdraw {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.tdraw__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tdraw__body { display: grid; gap: 18px; min-width: 0; }
+.tdraw__h { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tdraw__group { display: grid; gap: 10px; }
+.tdraw__matches { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+/* Bracket: one column per round, matches spread so each one sits between the two it comes from. */
+.bracket {
+  display: grid;
+  grid-template-columns: repeat(var(--rounds), minmax(190px, 1fr));
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+}
+.bracket__col { display: grid; grid-template-rows: auto 1fr; gap: 10px; scroll-snap-align: start; }
+.bracket__list { display: flex; flex-direction: column; justify-content: space-around; gap: 12px; }
+
+.match {
+  display: grid;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.match.is-done { border-color: var(--line); }
+.match__side, .match__draw {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.match__side + .match__side { border-top: 1px solid var(--line); }
+.match__side:hover:not(:disabled), .match__draw:hover:not(:disabled) { background: var(--surface-2); }
+.match__side:disabled { color: var(--faint); cursor: default; }
+.match__side.is-win { font-weight: 650; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--text); }
+.match__side.is-lose { color: var(--faint); }
+.match__draw { border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); text-align: center; min-height: 32px; padding: 6px; }
+.match__draw.is-on { color: var(--text); font-weight: 650; background: var(--surface-2); }
+.match__draw:disabled { opacity: 0.5; cursor: default; }
+.match--bye { padding: 0; }
+.match--bye .match__side { cursor: default; }
+.match__bye { padding: 6px 12px 8px; }
+.match :focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+.ttable-wrap { overflow-x: auto; }
+.ttable { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ttable th, .ttable td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+.ttable th { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ttable th:nth-child(2), .ttable td.ttable__name { text-align: left; width: 100%; }
+.ttable tr.is-in td:first-child { color: var(--ok); font-weight: 700; }
+
+.podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.podium__place {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.podium__n { font-size: 12px; font-weight: 600; color: var(--muted); }
+.podium__place--1 { background: color-mix(in srgb, #d4a514 22%, var(--surface-2)); }
+.podium__place--2 { background: color-mix(in srgb, #9aa3ad 22%, var(--surface-2)); }
+.podium__place--3 { background: color-mix(in srgb, #b4703c 22%, var(--surface-2)); }
+
+/* A draw in full screen: the bracket for the room (projector, TV), larger and on the page background. */
+.tdraw.is-max {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  overflow: auto;
+  padding: max(24px, env(safe-area-inset-top)) clamp(16px, 4vw, 48px) 32px;
+  align-content: start;
+}
+.tdraw.is-max .tdraw__head strong { font-size: clamp(22px, 3vw, 36px); }
+.tdraw.is-max .match__side { font-size: clamp(15px, 1.4vw, 20px); min-height: 48px; }
+.tdraw.is-max .bracket { grid-template-columns: repeat(var(--rounds), minmax(220px, 1fr)); }
+
+/* Phones: rounds one under the other (no sideways scrolling to find a match). */
+@media (max-width: 699px) {
+  .bracket, .tdraw.is-max .bracket { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .bracket__list { gap: 8px; }
+  .tdraw { padding: 12px; }
+  .trn__person .tmr__item-tools { max-width: none; }
+}
