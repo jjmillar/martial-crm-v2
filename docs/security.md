@@ -211,3 +211,11 @@ aunque la funcionalidad esté lista.
 - Abuse limits: 2000 chars per message, `rate_limit_hit` 30/hour per user and 400/day per school, ≤ 6 tool rounds per question, ≤ 30 questions per conversation.
 - `assistant_threads`: RLS, users read/delete only their own threads; inserts/updates only by the service role from the function (after checking user and school). `assistant_threads_gc()` (security definer, service_role only) deletes threads idle > 30 days. Check: `scripts/db/assistant.check.mjs`.
 - Anthropic processes the question and the rows the tools return (API data is not used for training; standard 30-day retention). Disclosed in the privacy policy and in the Ayuda FAQ.
+
+## Herramientas: temporizador y torneos (2026-12-29, migration 20261229000001)
+- Tables `timer_routines` and `tournaments`, per school, for the school's team only: RLS select/insert with `is_school_member` (MFA and blocked-school checks included); students, other schools and `anon` read nothing (`revoke all … from anon`).
+- Routines: update/delete by their creator or an owner/admin. Tournaments: update by the whole team (results are recorded at the mat), delete by the creator or an owner/admin.
+- `tools_fixed_creator()` (trigger, not executable by any client role): `created_by` is always the caller on insert and never changes; `prevent_school_change` keeps the school fixed.
+- Size and shape checks in the database: names 2–60 / 2–80 characters, `config`/`data` must be JSON objects, ≤ 16 KB per routine and ≤ 1 MB per tournament.
+- A tournament keeps a snapshot of the students added to it (name, age, belt, weight, gender): the same audience that already reads the student's record. Guests exist only inside their tournament.
+- Draws use `crypto.getRandomValues` (Fisher–Yates) on the client; no new RPCs or Edge Functions.

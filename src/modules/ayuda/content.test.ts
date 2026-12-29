@@ -68,4 +68,11 @@ describe('help content', () => {
       { text: 'Toca ', strong: false }, { text: 'Nueva clase', strong: true }, { text: ' y guarda', strong: false },
     ])
   })
+  it('explains the Herramientas to the whole team (teachers too), not to students', () => {
+    for (const role of ['admin', 'user'] as const) {
+      expect(helpFor(role).tutorials.map((t) => t.id)).toEqual(expect.arrayContaining(['temporizador', 'torneos']))
+      expect(helpFor(role).faqs.some((f) => /torneo/i.test(f.q))).toBe(true)
+    }
+    expect(helpFor('alumno').tutorials.map((t) => t.id)).not.toContain('torneos')
+  })
 })
