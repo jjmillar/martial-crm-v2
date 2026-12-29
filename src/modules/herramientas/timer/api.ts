@@ -38,13 +38,13 @@ function check(name: string, config: Routine) {
 
 export async function saveRoutine(schoolId: string, name: string, config: Routine): Promise<void> {
   check(name, config)
-  const { error } = await supabase.from('timer_routines').insert({ school_id: schoolId, name: name.trim(), config: cleanRoutine(config) as unknown as Json })
+  const { error } = await supabase.from('timer_routines').insert({ school_id: schoolId, name: name.trim(), config: cleanRoutine(config) as unknown as NonNullable<Json> })
   if (error) throw new Error('No se pudo guardar la rutina.')
 }
 
 export async function updateRoutine(id: string, patch: { name: string; config: Routine }): Promise<void> {
   check(patch.name, patch.config)
-  const { data, error } = await supabase.from('timer_routines').update({ name: patch.name.trim(), config: cleanRoutine(patch.config) as unknown as Json })
+  const { data, error } = await supabase.from('timer_routines').update({ name: patch.name.trim(), config: cleanRoutine(patch.config) as unknown as NonNullable<Json> })
     .eq('id', id).select('id')
   if (error) throw new Error('No se pudo guardar la rutina.')
   if (!data?.length) throw new Error('Solo quien creó la rutina (o un administrador) puede cambiarla.')

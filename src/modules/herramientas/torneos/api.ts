@@ -28,7 +28,7 @@ export async function createTournament(schoolId: string, name: string, heldOn: s
   const p = nameError(name)
   if (p) throw new Error(p)
   const { data, error } = await supabase.from('tournaments')
-    .insert({ school_id: schoolId, name: name.trim(), held_on: heldOn || null, data: doc as unknown as Json }).select('id').single()
+    .insert({ school_id: schoolId, name: name.trim(), held_on: heldOn || null, data: doc as unknown as NonNullable<Json> }).select('id').single()
   if (error || !data) throw new Error('No se pudo crear el torneo.')
   return data.id
 }
@@ -38,7 +38,7 @@ export async function saveTournament(id: string, patch: { name: string; held_on:
   if (p) throw new Error(p)
   if (docTooBig(patch.data)) throw new Error('El torneo es demasiado grande para guardarlo. Divide las categorías en otro torneo.')
   const { data, error } = await supabase.from('tournaments')
-    .update({ name: patch.name.trim(), held_on: patch.held_on || null, data: patch.data as unknown as Json }).eq('id', id).select('id')
+    .update({ name: patch.name.trim(), held_on: patch.held_on || null, data: patch.data as unknown as NonNullable<Json> }).eq('id', id).select('id')
   if (error) throw new Error('No se pudo guardar el torneo. Revisa tu conexión.')
   if (!data?.length) throw new Error('Este torneo ya no existe o no tienes acceso.')
 }
