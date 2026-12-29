@@ -25,6 +25,7 @@ const ROUTES: (Link & { roles: Role[] })[] = [
   { path: '/app/asistencia', label: 'Asistencia', roles: ['alumno'] },
   { path: '/app/pagos', label: 'Pagos y planes', roles: ['alumno'] },
   { path: '/app/tienda', label: 'Tienda', roles: ['ceo', 'admin', 'user', 'alumno'] },
+  { path: '/app/herramientas', label: 'Herramientas', roles: STAFF },
   { path: '/app/ajustes', label: 'Ajustes', roles: ['ceo', 'admin', 'user', 'alumno'] },
 ]
 export const routesFor = (role: Role): Link[] => ROUTES.filter((r) => r.roles.includes(role)).map(({ path, label }) => ({ path, label }))

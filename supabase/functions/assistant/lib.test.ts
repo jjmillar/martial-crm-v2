@@ -32,6 +32,8 @@ describe('model and tools per role', () => {
     expect(enumRoutes).toEqual(routesFor('alumno').map((r) => r.path))
     expect(enumRoutes).not.toContain('/app/contabilidad')
     expect(routesFor('admin').map((r) => r.path)).toContain('/app/contabilidad')
+    expect(routesFor('user').map((r) => r.path)).toContain('/app/herramientas')
+    expect(routesFor('alumno').map((r) => r.path)).not.toContain('/app/herramientas')
   })
 })
 
